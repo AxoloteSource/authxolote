@@ -1,0 +1,133 @@
+name: Reusable Backend Tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      bypass_cache:
+        description: 'Force re-run ignoring test cache'
+        required: false
+        default: 'false'
+  workflow_call:
+    inputs:
+      app_name_base:
+        description: 'The base name of the application (e.g., "my-app"). Used to derive DB names.'
+        required: false
+        type: string
+        default: ''
+      environment_target:
+        description: 'Target environment for tests (e.g., qa, test). Defaults to qa.'
+        required: false
+        default: 'qa'
+        type: string
+      php_version:
+        description: 'The PHP version to use for backend tests (e.g., "8.4").'
+        required: false
+        type: string
+        default: '8.4'
+
+jobs:
+  backend_tests:
+    name: Execute Backend Tests
+    runs-on: [self-hosted, axolotesource]
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Run full backend tests in one step with cache + bypass
+        env:
+          APP_NAME_BASE: ${{ inputs.app_name_base }}
+          ENVIRONMENT_TARGET: ${{ inputs.environment_target }}
+          PHP_VERSION: ${{ inputs.php_version }}
+          TEST_DB_PASSWORD: ${{ secrets.TEST_DB_PASSWORD }}
+          COMPOSER_AUTH_TOKEN: ${{ secrets.ORGANIZATION_CI_PAT || secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          echo "🔐 Generating cache key..."
+          CACHE_DIR=".testcache"
+          mkdir -p "$CACHE_DIR"
+          FILE_HASH=$(find . -maxdepth 1 -type d \( -name app -o -name routes -o -name tests \) 2>/dev/null | while read d; do find "$d" -type f -name '*.php' 2>/dev/null; done | sort | xargs -r sha256sum | sha256sum | cut -d ' ' -f1)
+          CACHE_KEY="test-$FILE_HASH"
+
+          echo "🔍 Cache key: $CACHE_KEY"
+
+          if [ "${{ inputs.bypass_cache || github.event.inputs.bypass_cache }}" != "true" ]; then
+            if [ -f "$CACHE_DIR/$CACHE_KEY" ]; then
+              echo "✅ Tests already run for this commit. Skipping..."
+              exit 0
+            fi
+          else
+            echo "🚨 Manual run with cache bypass — proceeding with tests"
+          fi
+
+          echo "🧹 Cleaning old cache entries (older than 10 days)..."
+          find "$CACHE_DIR" -type f -mtime +10 -delete || true
+
+          if [ -f "package.json" ]; then
+            echo "🧪 Frontend detected (package.json found). Checking Node version..."
+            if ! command -v node &> /dev/null || [[ "$(node -v)" != v22* ]]; then
+              echo "⌛ Loading NVM and using Node 22"
+              export NVM_DIR="$HOME/.nvm"
+              [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+              nvm install 22
+              nvm use 22
+            fi
+            corepack enable
+            echo "📦 Installing frontend dependencies..."
+            pnpm install --frozen-lockfile
+          else
+            echo "ℹ️ No package.json found — skipping Node/pnpm setup"
+          fi
+
+          echo "🎼 Resolving PHP binary..."
+          if command -v "php${PHP_VERSION:-8.4}" >/dev/null 2>&1; then
+            PHP_BIN="php${PHP_VERSION:-8.4}"
+          else
+            PHP_BIN="php"
+          fi
+
+          if [ -n "${COMPOSER_AUTH_TOKEN:-}" ]; then
+            "$PHP_BIN" /usr/bin/composer config --global github-oauth.github.com "$COMPOSER_AUTH_TOKEN" >/dev/null 2>&1 || true
+          fi
+
+          echo "🎼 Installing Laravel backend dependencies with [$PHP_BIN]..."
+          "$PHP_BIN" /usr/bin/composer install --no-interaction --prefer-dist --optimize-autoloader
+
+          echo "📄 Copying .env base configuration..."
+          cp .env.example .env.testing
+
+          echo "⚙️ Overriding values for test environment..."
+          APP_NAME="${APP_NAME_BASE:-}"
+          if [ -z "$APP_NAME" ]; then
+            APP_NAME=$(grep -oP '^APP_NAME=\K.*' .env.example | tr -d '"' | tr -d "'" || echo "")
+          fi
+          if [ -z "$APP_NAME" ]; then
+            echo "❌ APP_NAME could not be determined. Pass app_name_base input. Aborting."
+            exit 1
+          fi
+
+          DB_NAME_TEST="${APP_NAME//-/_}_${ENVIRONMENT_TARGET}"
+          DB_USERNAME_TEST="${DB_NAME_TEST}_user"
+
+          sed -i 's/^APP_ENV=.*/APP_ENV=testing/' .env.testing
+          sed -i 's/^DB_CONNECTION=.*/DB_CONNECTION=mysql/' .env.testing
+          sed -i "s/^DB_DATABASE=.*/DB_DATABASE=$DB_NAME_TEST/" .env.testing
+          sed -i "s/^DB_USERNAME=.*/DB_USERNAME=$DB_USERNAME_TEST/" .env.testing
+          if [ -n "${TEST_DB_PASSWORD:-}" ]; then
+            sed -i "s|^DB_PASSWORD=.*|DB_PASSWORD=${TEST_DB_PASSWORD}|" .env.testing
+          fi
+          sed -i 's/^QUEUE_CONNECTION=.*/QUEUE_CONNECTION=sync/' .env.testing
+          sed -i 's/^CACHE_STORE=.*/CACHE_STORE=array/' .env.testing
+          sed -i 's/^CACHE_DRIVER=.*/CACHE_DRIVER=array/' .env.testing
+          sed -i 's/^SESSION_DRIVER=.*/SESSION_DRIVER=array/' .env.testing
+
+          echo "🔑 Generating Laravel app key..."
+          "$PHP_BIN" artisan key:generate --env=testing
+
+          echo "🧪 Running test suite against [$DB_NAME_TEST]..."
+          "$PHP_BIN" artisan test
+
+          echo "📦 Caching test result"
+          touch "$CACHE_DIR/$CACHE_KEY"

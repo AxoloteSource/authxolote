@@ -166,3 +166,6 @@ En cada `git commit`, el hook ejecutará **Laravel Pint** y **Larastan (PHPStan)
 - Análisis estático (Larastan): `vendor/bin/phpstan analyse --memory-limit=1G`
 - Pruebas: `php artisan test`
 - Auditoría de dependencias: `composer audit`
+
+### Workflows de GitHub Actions (sincronización manual)
+Los workflows `reusable_backend_tests.yml`, `reusable_quality_checks.yml` y `reusable_security_checks.yml` en `.github/workflows/` son autocontenidos (sin dependencia de `axolotesource-ci`). Si modificas alguno de estos workflows aquí, recuerda **sincronizar manualmente** el cambio en los otros repositorios (`authxolote`, `messages` y `rewards-web`).

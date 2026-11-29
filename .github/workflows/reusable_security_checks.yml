@@ -1,0 +1,91 @@
+name: Reusable Security Checks
+
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      php_version:
+        description: 'PHP version'
+        required: false
+        type: string
+        default: '8.4'
+      node_audit_level:
+        description: 'Minimum severity level for pnpm audit to fail (low, moderate, high, critical)'
+        required: false
+        type: string
+        default: 'high'
+
+jobs:
+  security_checks:
+    name: Dependency Audit & Secret Scan
+    runs-on: [self-hosted, axolotesource]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run security checks
+        env:
+          PHP_VERSION: ${{ inputs.php_version }}
+          NODE_AUDIT_LEVEL: ${{ inputs.node_audit_level }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          echo "🎼 Resolving PHP binary..."
+          if command -v "php${PHP_VERSION:-8.4}" >/dev/null 2>&1; then
+            PHP_BIN="php${PHP_VERSION:-8.4}"
+          else
+            PHP_BIN="php"
+          fi
+
+          if [ -f "composer.lock" ]; then
+            echo "🛡️ Running Composer security audit..."
+            "$PHP_BIN" /usr/bin/composer audit --no-interaction --locked
+          else
+            echo "⚠️ No composer.lock found, skipping composer audit"
+          fi
+
+          if [ -f "package.json" ] && [ -f "pnpm-lock.yaml" ]; then
+            echo "🛡️ Running pnpm security audit (level: $NODE_AUDIT_LEVEL)..."
+            export NVM_DIR="$HOME/.nvm"
+            [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+            nvm use 22 || nvm install 22
+            corepack enable
+            pnpm audit --prod --audit-level="$NODE_AUDIT_LEVEL"
+          else
+            echo "ℹ️ No package.json / pnpm-lock.yaml found, skipping pnpm audit"
+          fi
+
+          echo "🔐 Running Gitleaks secret scan..."
+          GITLEAKS_BIN="$HOME/.local/bin/gitleaks"
+          if ! command -v gitleaks >/dev/null 2>&1 && [ ! -x "$GITLEAKS_BIN" ]; then
+            mkdir -p "$HOME/.local/bin"
+            GITLEAKS_VER="8.24.2"
+            ARCH=$(uname -m)
+            case "$ARCH" in
+              x86_64) GL_ARCH="x64" ;;
+              aarch64|arm64) GL_ARCH="arm64" ;;
+              *) GL_ARCH="x64" ;;
+            esac
+            curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VER}/gitleaks_${GITLEAKS_VER}_linux_${GL_ARCH}.tar.gz" \
+              | tar -xz -C "$HOME/.local/bin" gitleaks
+            chmod +x "$GITLEAKS_BIN"
+          fi
+          if command -v gitleaks >/dev/null 2>&1; then
+            GITLEAKS_BIN=$(command -v gitleaks)
+          fi
+
+          if [ -n "${{ github.base_ref }}" ]; then
+            BASE_BRANCH="origin/${{ github.base_ref }}"
+            git fetch origin "${BASE_BRANCH#origin/}" --depth=1 || true
+            if git rev-parse --verify "$BASE_BRANCH" >/dev/null 2>&1; then
+              "$GITLEAKS_BIN" git --log-opts="${BASE_BRANCH}..HEAD" --verbose --redact
+            else
+              "$GITLEAKS_BIN" dir . --no-banner --verbose --redact
+            fi
+          else
+            "$GITLEAKS_BIN" dir . --no-banner --verbose --redact
+          fi
