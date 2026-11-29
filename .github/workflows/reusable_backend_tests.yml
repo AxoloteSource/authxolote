@@ -113,11 +113,9 @@ jobs:
 
           upsert_env() {
             local key="$1" val="$2"
-            if grep -qE "^${key}=" .env.testing; then
-              sed -i "s|^${key}=.*|${key}=${val}|" .env.testing
-            else
-              echo "${key}=${val}" >> .env.testing
-            fi
+            grep -vE "^${key}=" .env.testing > .env.testing.tmp || true
+            mv .env.testing.tmp .env.testing
+            printf '%s=%s\n' "$key" "$val" >> .env.testing
           }
 
           upsert_env "APP_ENV" "testing"
@@ -127,12 +125,28 @@ jobs:
           upsert_env "DB_DATABASE" "$DB_NAME_TEST"
           upsert_env "DB_USERNAME" "$DB_USERNAME_TEST"
           if [ -n "${TEST_DB_PASSWORD:-}" ]; then
-            upsert_env "DB_PASSWORD" "${TEST_DB_PASSWORD}"
+            echo "🔐 TEST_DB_PASSWORD length: ${#TEST_DB_PASSWORD}"
+            upsert_env "DB_PASSWORD" "\"${TEST_DB_PASSWORD}\""
+          else
+            echo "⚠️ TEST_DB_PASSWORD is empty!"
           fi
           upsert_env "QUEUE_CONNECTION" "sync"
           upsert_env "CACHE_STORE" "array"
           upsert_env "CACHE_DRIVER" "array"
           upsert_env "SESSION_DRIVER" "array"
+
+          echo "🔌 Testing MySQL TCP connection to 127.0.0.1:3306 as [$DB_USERNAME_TEST]..."
+          "$PHP_BIN" -r '
+            $env = parse_ini_file(".env.testing", false, INI_SCANNER_RAW);
+            $pass = trim($env["DB_PASSWORD"] ?? "", "\"");
+            try {
+              new PDO("mysql:host=127.0.0.1;port=3306;dbname=" . $env["DB_DATABASE"], $env["DB_USERNAME"], $pass);
+              echo "✅ MySQL PDO connection OK\n";
+            } catch (Throwable $e) {
+              echo "❌ MySQL PDO connection failed: " . $e->getMessage() . "\n";
+              exit(1);
+            }
+          '
 
           echo "🔑 Generating Laravel app key..."
           "$PHP_BIN" artisan key:generate --env=testing
