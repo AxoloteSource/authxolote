@@ -142,3 +142,27 @@ You can use the official SDK for faster integration: [Authxolote SDK](https://gi
 
 ## 📄 License
 This project is open-source software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Calidad de código, hooks pre-commit y CI
+
+### Configurar hooks pre-commit (local)
+1. Activa la carpeta de hooks del repositorio:
+   ```bash
+   git config core.hooksPath .githooks
+   ```
+2. Asegúrate de que el hook tenga permisos de ejecución (Linux/macOS/WSL):
+   ```bash
+   chmod +x .githooks/pre-commit
+   ```
+3. Verifica que quedó activo (debe imprimir `.githooks`):
+   ```bash
+   git config --get core.hooksPath
+   ```
+
+En cada `git commit`, el hook ejecutará **Laravel Pint** y **Larastan (PHPStan)** sobre los archivos `.php` en stage. *(En emergencias puedes omitirlo con `git commit --no-verify`.)*
+
+### Comandos útiles locales
+- Estilo (Pint): `vendor/bin/pint --test`
+- Análisis estático (Larastan): `vendor/bin/phpstan analyse --memory-limit=1G`
+- Pruebas: `php artisan test`
+- Auditoría de dependencias: `composer audit`
