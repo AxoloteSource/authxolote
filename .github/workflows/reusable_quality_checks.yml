@@ -1,0 +1,203 @@
+name: Reusable Quality Checks
+
+on:
+  workflow_dispatch:
+    inputs:
+      bypass_cache:
+        description: 'Force re-run ignoring cache'
+        required: false
+        default: 'false'
+  workflow_call:
+    inputs:
+      php_version:
+        description: 'PHP version'
+        required: false
+        type: string
+        default: '8.4'
+      run_phpstan:
+        description: 'Run PHPStan / Larastan static analysis if configured'
+        required: false
+        type: boolean
+        default: true
+      run_typecheck:
+        description: 'Run TypeScript typecheck (pnpm run types) if frontend exists'
+        required: false
+        type: boolean
+        default: true
+      run_frontend_tests:
+        description: 'Run frontend unit tests (pnpm run test) if frontend exists'
+        required: false
+        type: boolean
+        default: true
+      runner:
+        description: 'JSON array of runner labels (e.g. ["self-hosted", "rewards"])'
+        required: false
+        type: string
+        default: '["self-hosted", "rewards"]'
+
+jobs:
+  quality_checks:
+    name: Pint, Larastan & Frontend Quality
+    runs-on: ${{ fromJSON(inputs.runner) }}
+
+    env:
+      NODE_OPTIONS: '--max-old-space-size=2048'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run quality checks
+        env:
+          PHP_VERSION: ${{ inputs.php_version }}
+          RUN_PHPSTAN: ${{ inputs.run_phpstan }}
+          RUN_TYPECHECK: ${{ inputs.run_typecheck }}
+          RUN_FRONTEND_TESTS: ${{ inputs.run_frontend_tests }}
+          COMPOSER_AUTH_TOKEN: ${{ secrets.ORGANIZATION_CI_PAT || secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          echo "🔐 Checking cache..."
+          CACHE_KEY="lint-$(git rev-parse HEAD)"
+          CACHE_DIR=".lintcache"
+          mkdir -p "$CACHE_DIR"
+
+          if [ "${{ inputs.bypass_cache || github.event.inputs.bypass_cache }}" != "true" ]; then
+            if [ -f "$CACHE_DIR/$CACHE_KEY" ]; then
+              echo "✅ Quality checks already passed for this commit. Skipping..."
+              exit 0
+            fi
+          else
+            echo "🚨 Manual run with bypass enabled — ignoring cache!"
+          fi
+
+          echo "🧹 Cleaning old lint cache entries (older than 10 days)..."
+          find "$CACHE_DIR" -type f -mtime +10 -delete || true
+
+          echo "🎼 Resolving PHP and Composer binaries..."
+          if command -v "php${PHP_VERSION:-8.4}" >/dev/null 2>&1; then
+            PHP_BIN="php${PHP_VERSION:-8.4}"
+          else
+            PHP_BIN="php"
+          fi
+
+          COMPOSER_BIN=$(command -v composer || true)
+          if [ -z "$COMPOSER_BIN" ]; then
+            for candidate in /usr/local/bin/composer /usr/bin/composer; do
+              if [ -f "$candidate" ]; then
+                COMPOSER_BIN="$candidate"
+                break
+              fi
+            done
+          fi
+          if [ -z "$COMPOSER_BIN" ]; then
+            echo "❌ composer not found in PATH, /usr/local/bin/composer, or /usr/bin/composer"
+            exit 1
+          fi
+
+          if [ -n "${COMPOSER_AUTH_TOKEN:-}" ]; then
+            "$PHP_BIN" "$COMPOSER_BIN" config --global github-oauth.github.com "$COMPOSER_AUTH_TOKEN" >/dev/null 2>&1 || true
+          fi
+
+          echo "📦 Installing PHP dependencies with [$PHP_BIN] [$COMPOSER_BIN]..."
+          "$PHP_BIN" "$COMPOSER_BIN" install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist
+
+          if [ -n "${{ github.base_ref }}" ]; then
+            BASE_BRANCH="origin/${{ github.base_ref }}"
+          else
+            BASE_BRANCH="origin/main"
+          fi
+          echo "📌 BASE_BRANCH resolved as: $BASE_BRANCH"
+          git fetch origin "${BASE_BRANCH#origin/}" --depth=1 || true
+
+          echo "🎯 Running Laravel Pint..."
+          if [ -x "vendor/bin/pint" ]; then
+            if git rev-parse --verify "$BASE_BRANCH" >/dev/null 2>&1; then
+              git diff --name-only "$BASE_BRANCH"...HEAD -- '*.php' | while IFS= read -r f; do
+                [ -f "$f" ] && echo "$f"
+              done > .pint-files.txt || true
+
+              if [ -s .pint-files.txt ]; then
+                echo "✨ Running Pint on $(wc -l < .pint-files.txt) modified PHP file(s)..."
+                xargs -a .pint-files.txt -d '\n' "$PHP_BIN" vendor/bin/pint --test
+              else
+                echo "✅ No modified PHP files for Pint"
+              fi
+              rm -f .pint-files.txt
+            else
+              "$PHP_BIN" vendor/bin/pint --test
+            fi
+          else
+            echo "⚠️ vendor/bin/pint not found, skipping Pint"
+          fi
+
+          if [ "$RUN_PHPSTAN" == "true" ] && [ -x "vendor/bin/phpstan" ] && { [ -f "phpstan.neon" ] || [ -f "phpstan.neon.dist" ]; }; then
+            echo "🔎 Running PHPStan / Larastan..."
+            "$PHP_BIN" vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+          else
+            echo "ℹ️ PHPStan skipped (not configured or disabled)"
+          fi
+
+          if [ -f "package.json" ]; then
+            echo "🌐 Frontend detected (package.json found). Setting up Node 22 + pnpm..."
+            export NVM_DIR="$HOME/.nvm"
+            [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+            nvm install 22
+            nvm use 22
+
+            corepack enable
+            corepack prepare pnpm@latest --activate
+
+            export PNPM_STORE_PATH="$HOME/.pnpm-store"
+            pnpm config set store-dir "$PNPM_STORE_PATH"
+
+            echo "📦 Installing frontend dependencies..."
+            pnpm install --frozen-lockfile
+
+            if git rev-parse --verify "$BASE_BRANCH" >/dev/null 2>&1; then
+              git diff --name-only "$BASE_BRANCH"...HEAD | grep -E '\.tsx?$|\.jsx?$|\.js$' | while IFS= read -r f; do
+                [ -f "$f" ] && echo "$f"
+              done > .frontend-files.txt || true
+            else
+              : > .frontend-files.txt
+            fi
+
+            if [ -s .frontend-files.txt ]; then
+              FILE_COUNT=$(wc -l < .frontend-files.txt)
+              echo "✨ Running Prettier on $FILE_COUNT modified file(s)..."
+              split -l 25 .frontend-files.txt prettier_chunk_
+              for file in prettier_chunk_*; do
+                xargs -a "$file" -d '\n' pnpm exec prettier --check
+                rm -f "$file"
+              done
+
+              echo "🧹 Running ESLint on $FILE_COUNT modified file(s)..."
+              ESLINT_CACHE_FILE="$HOME/.eslintcache"
+              split -l 25 .frontend-files.txt eslint_chunk_
+              for file in eslint_chunk_*; do
+                xargs -a "$file" -d '\n' pnpm exec eslint --cache --cache-location "$ESLINT_CACHE_FILE"
+                rm -f "$file"
+              done
+            else
+              echo "✅ No modified JS/TS files for Prettier/ESLint"
+            fi
+            rm -f .frontend-files.txt
+
+            if [ "$RUN_TYPECHECK" == "true" ] && node -e "const p=require('./package.json'); process.exit(p.scripts?.types ? 0 : 1)"; then
+              echo "📘 Running TypeScript typecheck (pnpm run types)..."
+              pnpm run types
+            fi
+
+            if [ "$RUN_FRONTEND_TESTS" == "true" ] && node -e "const p=require('./package.json'); process.exit(p.scripts?.test ? 0 : 1)"; then
+              echo "🧪 Running frontend unit tests (pnpm run test)..."
+              pnpm run test
+            fi
+          else
+            echo "ℹ️ No package.json found — skipping frontend quality checks (backend-only project)"
+          fi
+
+          echo "📦 Saving quality check result to cache"
+          touch "$CACHE_DIR/$CACHE_KEY"
