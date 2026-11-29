@@ -170,6 +170,11 @@ jobs:
           echo "🔑 Generating Laravel app key..."
           "$PHP_BIN" artisan key:generate --env=testing
 
+          if "$PHP_BIN" artisan list --raw 2>/dev/null | grep -q '^passport:keys'; then
+            echo "🔐 Generating Passport OAuth keys for tests..."
+            "$PHP_BIN" artisan passport:keys --force --no-interaction
+          fi
+
           echo "🧪 Running test suite against [$DB_NAME_TEST]..."
           DB_CONNECTION=mysql \
           DB_HOST=127.0.0.1 \
