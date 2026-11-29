@@ -136,11 +136,9 @@ jobs:
           upsert_env "SESSION_DRIVER" "array"
 
           echo "🔌 Testing MySQL TCP connection to 127.0.0.1:3306 as [$DB_USERNAME_TEST]..."
-          "$PHP_BIN" -r '
-            $env = parse_ini_file(".env.testing", false, INI_SCANNER_RAW);
-            $pass = trim($env["DB_PASSWORD"] ?? "", "\"");
+          DB_DATABASE="$DB_NAME_TEST" DB_USERNAME="$DB_USERNAME_TEST" DB_PASSWORD="${TEST_DB_PASSWORD:-}" "$PHP_BIN" -r '
             try {
-              new PDO("mysql:host=127.0.0.1;port=3306;dbname=" . $env["DB_DATABASE"], $env["DB_USERNAME"], $pass);
+              new PDO("mysql:host=127.0.0.1;port=3306;dbname=" . getenv("DB_DATABASE"), getenv("DB_USERNAME"), getenv("DB_PASSWORD"));
               echo "✅ MySQL PDO connection OK\n";
             } catch (Throwable $e) {
               echo "❌ MySQL PDO connection failed: " . $e->getMessage() . "\n";
