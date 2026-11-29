@@ -171,6 +171,12 @@ jobs:
           "$PHP_BIN" artisan key:generate --env=testing
 
           echo "🧪 Running test suite against [$DB_NAME_TEST]..."
+          DB_CONNECTION=mysql \
+          DB_HOST=127.0.0.1 \
+          DB_PORT=3306 \
+          DB_DATABASE="$DB_NAME_TEST" \
+          DB_USERNAME="$DB_USERNAME_TEST" \
+          DB_PASSWORD="${TEST_DB_PASSWORD:-}" \
           "$PHP_BIN" artisan test
 
           echo "📦 Caching test result"
