@@ -169,3 +169,12 @@ En cada `git commit`, el hook ejecutará **Laravel Pint** y **Larastan (PHPStan)
 
 ### Workflows de GitHub Actions (sincronización manual)
 Los workflows `reusable_backend_tests.yml`, `reusable_quality_checks.yml` y `reusable_security_checks.yml` en `.github/workflows/` son autocontenidos (sin dependencia de `axolotesource-ci`). Si modificas alguno de estos workflows aquí, recuerda **sincronizar manualmente** el cambio en los otros repositorios (`authxolote`, `messages` y `rewards-web`).
+
+### Configuración de CI, Runner y Base de Datos QA
+- **Runner por defecto:** `["self-hosted", "rewards"]`. Se puede cambiar sin editar código creando la variable de repositorio **`CI_RUNNER`** en *Settings → Secrets and variables → Actions → Variables* (ej. `["self-hosted", "rewards"]`).
+- **Secret requerido:** **`TEST_DB_PASSWORD`** en *Settings → Secrets and variables → Actions → Secrets*.
+- **Base de datos QA esperada en MySQL del runner:** `axauth_qa` y usuario `axauth_qa_user` (con la contraseña de `TEST_DB_PASSWORD`).
+- **Checks de PR (`pr_checks.yml`):**
+  - `Backend Tests`: `artisan test` con MySQL QA y generación de llaves Passport (`passport:keys`).
+  - `Quality Checks`: Laravel Pint + Larastan (`phpstan.neon`, nivel 4 con `phpstan-baseline.neon`).
+  - `Security Checks`: `composer audit --locked` y escaneo de secretos con `gitleaks`.
