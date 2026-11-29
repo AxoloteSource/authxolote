@@ -24,11 +24,16 @@ on:
         required: false
         type: string
         default: '8.4'
+      runner:
+        description: 'JSON array of runner labels (e.g. ["self-hosted", "rewards"])'
+        required: false
+        type: string
+        default: '["self-hosted", "rewards"]'
 
 jobs:
   backend_tests:
     name: Execute Backend Tests
-    runs-on: [self-hosted, axolotesource]
+    runs-on: ${{ fromJSON(inputs.runner) }}
 
     steps:
       - name: Checkout Code

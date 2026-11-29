@@ -29,11 +29,16 @@ on:
         required: false
         type: boolean
         default: true
+      runner:
+        description: 'JSON array of runner labels (e.g. ["self-hosted", "rewards"])'
+        required: false
+        type: string
+        default: '["self-hosted", "rewards"]'
 
 jobs:
   quality_checks:
     name: Pint, Larastan & Frontend Quality
-    runs-on: [self-hosted, axolotesource]
+    runs-on: ${{ fromJSON(inputs.runner) }}
 
     env:
       NODE_OPTIONS: '--max-old-space-size=2048'

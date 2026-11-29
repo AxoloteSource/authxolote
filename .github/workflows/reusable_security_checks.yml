@@ -14,11 +14,16 @@ on:
         required: false
         type: string
         default: 'high'
+      runner:
+        description: 'JSON array of runner labels (e.g. ["self-hosted", "rewards"])'
+        required: false
+        type: string
+        default: '["self-hosted", "rewards"]'
 
 jobs:
   security_checks:
     name: Dependency Audit & Secret Scan
-    runs-on: [self-hosted, axolotesource]
+    runs-on: ${{ fromJSON(inputs.runner) }}
 
     steps:
       - name: Checkout code
