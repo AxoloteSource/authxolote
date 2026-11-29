@@ -86,19 +86,33 @@ jobs:
             echo "ℹ️ No package.json found — skipping Node/pnpm setup"
           fi
 
-          echo "🎼 Resolving PHP binary..."
+          echo "🎼 Resolving PHP and Composer binaries..."
           if command -v "php${PHP_VERSION:-8.4}" >/dev/null 2>&1; then
             PHP_BIN="php${PHP_VERSION:-8.4}"
           else
             PHP_BIN="php"
           fi
 
-          if [ -n "${COMPOSER_AUTH_TOKEN:-}" ]; then
-            "$PHP_BIN" /usr/bin/composer config --global github-oauth.github.com "$COMPOSER_AUTH_TOKEN" >/dev/null 2>&1 || true
+          COMPOSER_BIN=$(command -v composer || true)
+          if [ -z "$COMPOSER_BIN" ]; then
+            for candidate in /usr/local/bin/composer /usr/bin/composer; do
+              if [ -f "$candidate" ]; then
+                COMPOSER_BIN="$candidate"
+                break
+              fi
+            done
+          fi
+          if [ -z "$COMPOSER_BIN" ]; then
+            echo "❌ composer not found in PATH, /usr/local/bin/composer, or /usr/bin/composer"
+            exit 1
           fi
 
-          echo "🎼 Installing Laravel backend dependencies with [$PHP_BIN]..."
-          "$PHP_BIN" /usr/bin/composer install --no-interaction --prefer-dist --optimize-autoloader
+          if [ -n "${COMPOSER_AUTH_TOKEN:-}" ]; then
+            "$PHP_BIN" "$COMPOSER_BIN" config --global github-oauth.github.com "$COMPOSER_AUTH_TOKEN" >/dev/null 2>&1 || true
+          fi
+
+          echo "🎼 Installing Laravel backend dependencies with [$PHP_BIN] [$COMPOSER_BIN]..."
+          "$PHP_BIN" "$COMPOSER_BIN" install --no-interaction --prefer-dist --optimize-autoloader
 
           echo "📄 Copying .env base configuration..."
           cp .env.example .env.testing

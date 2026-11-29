@@ -39,16 +39,30 @@ jobs:
         run: |
           set -euo pipefail
 
-          echo "🎼 Resolving PHP binary..."
+          echo "🎼 Resolving PHP and Composer binaries..."
           if command -v "php${PHP_VERSION:-8.4}" >/dev/null 2>&1; then
             PHP_BIN="php${PHP_VERSION:-8.4}"
           else
             PHP_BIN="php"
           fi
 
+          COMPOSER_BIN=$(command -v composer || true)
+          if [ -z "$COMPOSER_BIN" ]; then
+            for candidate in /usr/local/bin/composer /usr/bin/composer; do
+              if [ -f "$candidate" ]; then
+                COMPOSER_BIN="$candidate"
+                break
+              fi
+            done
+          fi
+          if [ -z "$COMPOSER_BIN" ]; then
+            echo "❌ composer not found in PATH, /usr/local/bin/composer, or /usr/bin/composer"
+            exit 1
+          fi
+
           if [ -f "composer.lock" ]; then
             echo "🛡️ Running Composer security audit..."
-            "$PHP_BIN" /usr/bin/composer audit --no-interaction --locked
+            "$PHP_BIN" "$COMPOSER_BIN" audit --no-interaction --locked
           else
             echo "⚠️ No composer.lock found, skipping composer audit"
           fi
