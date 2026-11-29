@@ -111,17 +111,28 @@ jobs:
           DB_NAME_TEST="${APP_NAME//-/_}_${ENVIRONMENT_TARGET}"
           DB_USERNAME_TEST="${DB_NAME_TEST}_user"
 
-          sed -i 's/^APP_ENV=.*/APP_ENV=testing/' .env.testing
-          sed -i 's/^DB_CONNECTION=.*/DB_CONNECTION=mysql/' .env.testing
-          sed -i "s/^DB_DATABASE=.*/DB_DATABASE=$DB_NAME_TEST/" .env.testing
-          sed -i "s/^DB_USERNAME=.*/DB_USERNAME=$DB_USERNAME_TEST/" .env.testing
+          upsert_env() {
+            local key="$1" val="$2"
+            if grep -qE "^${key}=" .env.testing; then
+              sed -i "s|^${key}=.*|${key}=${val}|" .env.testing
+            else
+              echo "${key}=${val}" >> .env.testing
+            fi
+          }
+
+          upsert_env "APP_ENV" "testing"
+          upsert_env "DB_CONNECTION" "mysql"
+          upsert_env "DB_HOST" "127.0.0.1"
+          upsert_env "DB_PORT" "3306"
+          upsert_env "DB_DATABASE" "$DB_NAME_TEST"
+          upsert_env "DB_USERNAME" "$DB_USERNAME_TEST"
           if [ -n "${TEST_DB_PASSWORD:-}" ]; then
-            sed -i "s|^DB_PASSWORD=.*|DB_PASSWORD=${TEST_DB_PASSWORD}|" .env.testing
+            upsert_env "DB_PASSWORD" "${TEST_DB_PASSWORD}"
           fi
-          sed -i 's/^QUEUE_CONNECTION=.*/QUEUE_CONNECTION=sync/' .env.testing
-          sed -i 's/^CACHE_STORE=.*/CACHE_STORE=array/' .env.testing
-          sed -i 's/^CACHE_DRIVER=.*/CACHE_DRIVER=array/' .env.testing
-          sed -i 's/^SESSION_DRIVER=.*/SESSION_DRIVER=array/' .env.testing
+          upsert_env "QUEUE_CONNECTION" "sync"
+          upsert_env "CACHE_STORE" "array"
+          upsert_env "CACHE_DRIVER" "array"
+          upsert_env "SESSION_DRIVER" "array"
 
           echo "🔑 Generating Laravel app key..."
           "$PHP_BIN" artisan key:generate --env=testing
