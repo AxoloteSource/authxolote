@@ -15,7 +15,7 @@ jobs:
     name: Backend Tests
     uses: ./.github/workflows/reusable_backend_tests.yml
     with:
-      app_name_base: lara-ax-auth
+      app_name_base: axauth
       environment_target: qa
       php_version: '8.4'
     secrets: inherit
