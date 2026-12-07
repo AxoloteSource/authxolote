@@ -34,6 +34,14 @@ class DockerContextTest extends TestCase
         }
     }
 
+    public function test_entrypoint_validates_passport_keys_and_skips_generation_in_production(): void
+    {
+        $entrypoint = $this->contents('entrypoint.sh');
+
+        $this->assertStringContainsString('php artisan passport:keys:validate', $entrypoint);
+        $this->assertStringContainsString('${APP_ENV:-production}" != "production"', $entrypoint);
+    }
+
     private function contents(string $file): string
     {
         return (string) file_get_contents($this->path($file));
