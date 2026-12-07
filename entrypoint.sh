@@ -8,10 +8,12 @@ if [ -n "${DB_HOST:-}" ]; then
 	done
 fi
 
-if [ ! -f storage/oauth-private.key ] && [ -z "${PASSPORT_PRIVATE_KEY:-}" ]; then
-	echo "Generating Passport keys..."
+if [ "${APP_ENV:-production}" != "production" ] && [ ! -f storage/oauth-private.key ] && [ -z "${PASSPORT_PRIVATE_KEY:-}" ]; then
+	echo "Generating Passport keys for non-production environment..."
 	php artisan passport:keys --force
 fi
+
+php artisan passport:keys:validate
 
 php artisan migrate --force
 
