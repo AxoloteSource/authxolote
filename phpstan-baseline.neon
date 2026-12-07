@@ -1,0 +1,835 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Call to function method_exists\(\) with App\\Models\\User and ''belongsToAction'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Http/Middleware/IsAllow.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\Actions\\RoleActionResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/Actions/RoleActionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\Actions\\RoleActionResource\:\:\$deleted_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/Actions/RoleActionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\Actions\\RoleActionResource\:\:\$description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/Actions/RoleActionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\Actions\\RoleActionResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/Actions/RoleActionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\Actions\\RoleActionResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/Actions/RoleActionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\Actions\\RoleActionResource\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/Actions/RoleActionResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/Application/ApplicationShowResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/Application/ApplicationShowResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$slug\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/Application/ApplicationShowResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/Menu/MenuIndexResource.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type App\\Enums\\MenuSize\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Resources/Menu/MenuIndexResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/Menu/MenuShowAllResource.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type App\\Enums\\MenuSize\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Resources/Menu/MenuShowAllResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/Menu/MenuShowResource.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type App\\Enums\\MenuSize\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Resources/Menu/MenuShowResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/MenuItem/MenuItemIndexResource.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type App\\Enums\\MenuItemType\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Resources/MenuItem/MenuItemIndexResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/MenuItem/MenuItemShowAllResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/MenuItem/MenuItemShowAllResource.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type App\\Enums\\MenuItemType\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Resources/MenuItem/MenuItemShowAllResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/MenuItem/MenuItemShowResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/MenuItem/MenuItemShowResource.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type App\\Enums\\MenuItemType\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Resources/MenuItem/MenuItemShowResource.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Resources/Otp/OtpChallengeResource.php
+
+		-
+			message: '#^Cannot call method diffInSeconds\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Resources/Otp/OtpChallengeResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PersonalAccessToken/PersonalAccessTokenIndexResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PersonalAccessToken/PersonalAccessTokenIndexResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PersonalAccessToken/PersonalAccessTokenIndexResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$user_type_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PersonalAccessToken/PersonalAccessTokenIndexResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PersonalAccessToken/PersonalAccessTokenStoreResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PersonalAccessToken/PersonalAccessTokenStoreResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PersonalAccessToken/PersonalAccessTokenStoreResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$user_type_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PersonalAccessToken/PersonalAccessTokenStoreResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Resources/User/UserIndexResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$key\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/User/UserIndexResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Resources/User/UserIndexResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Resources/User/UserShowResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$key\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/User/UserShowResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Resources/User/UserShowResource.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/Actions/ActionRoleIndexLogic.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\|Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/Actions/ActionRoleUpdateLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$active\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/Actions/ActionRoleUpdateLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/Actions/ActionRoleUpdateLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$roleId\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/Actions/ActionRoleUpdateLogic.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\|Illuminate\\Database\\Eloquent\\Model\:\:roles\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Logics/Actions/ActionRoleUpdateLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$slug\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/Application/ApplicationShowLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$actions\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/Auth/IsAllowedLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Logics/Auth/LoginShowLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$password\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/Auth/LoginShowLogic.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isBanned\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Logics/Auth/LoginShowLogic.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$attempts\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Logics/Auth/OtpResetPasswordLogic.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$expires_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/Auth/OtpResetPasswordLogic.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$otp_code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/Auth/OtpResetPasswordLogic.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$used_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/Auth/OtpResetPasswordLogic.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$user\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/Auth/OtpResetPasswordLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$otp_code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/Auth/OtpResetPasswordLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$password\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/Auth/OtpResetPasswordLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$token\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/Auth/OtpResetPasswordLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$expires_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/Auth/OtpStoreLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$otp_code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/Auth/OtpStoreLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$token\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/Auth/OtpStoreLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Logics/Auth/OtpStoreLogic.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:expiredOtherActiveOtps\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Logics/Auth/OtpStoreLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Logics/Auth/RecoveryPasswordLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$refresh_token\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/Auth/RefreshTokenLogic.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/Auth/RegisterStoreLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$password\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/Auth/RegisterStoreLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$role_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/Auth/RegisterStoreLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/Auth/ValidateCredentialsLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$password\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/Auth/ValidateCredentialsLogic.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/Menu/MenuSetupLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$application\.$#'
+			identifier: property.notFound
+			count: 5
+			path: app/Logics/Menu/MenuSetupLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$force\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Logics/Menu/MenuSetupLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$menu_items\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Logics/Menu/MenuSetupLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Logics/Menu/MenuSetupLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$size\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/Menu/MenuSetupLogic.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:roles\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Logics/Menu/MenuSetupLogic.php
+
+		-
+			message: '#^Method App\\Logics\\Menu\\MenuSetupLogic\:\:createApplication\(\) should return App\\Models\\Application but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Logics/Menu/MenuSetupLogic.php
+
+		-
+			message: '#^Method App\\Logics\\Menu\\MenuSetupLogic\:\:createMenu\(\) should return App\\Models\\Menu but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Logics/Menu/MenuSetupLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$slug\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/Menu/MenuShowAllLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$slug\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/Menu/MenuShowLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$items\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Logics/MenuItem/MenuItemReorderLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$menu_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/MenuItem/MenuItemReorderLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$active\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/MenuItem/MenuItemRoleUpdateLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$roleId\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Logics/MenuItem/MenuItemRoleUpdateLogic.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:roles\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Logics/MenuItem/MenuItemRoleUpdateLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$path\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Logics/MenuItem/MenuItemStoreLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$route\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Logics/MenuItem/MenuItemStoreLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/MenuItem/MenuItemStoreLogic.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$menu_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/MenuItem/MenuItemUpdateLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Logics/MenuItem/MenuItemUpdateLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$menu_id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Logics/MenuItem/MenuItemUpdateLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$parent_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/MenuItem/MenuItemUpdateLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$path\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Logics/MenuItem/MenuItemUpdateLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$route\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Logics/MenuItem/MenuItemUpdateLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$slug\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/MenuItem/MenuItemUpdateLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/MenuItem/MenuItemUpdateLogic.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:children\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Logics/MenuItem/MenuItemUpdateLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$attempts\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/Otp/CreateOtpChallengeLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$channel\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Logics/Otp/CreateOtpChallengeLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$code_hash\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/Otp/CreateOtpChallengeLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$destination\.$#'
+			identifier: property.notFound
+			count: 6
+			path: app/Logics/Otp/CreateOtpChallengeLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$expires_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/Otp/CreateOtpChallengeLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$max_attempts\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/Otp/CreateOtpChallengeLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$purpose\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/Otp/CreateOtpChallengeLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/Otp/CreateOtpChallengeLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$verified_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/Otp/CreateOtpChallengeLogic.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:deliveries\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Logics/Otp/CreateOtpChallengeLogic.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Support\\Carbon\:\:floatDiffInSeconds\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Logics/Otp/CreateOtpChallengeLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/Otp/VerifyOtpChallengeLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/PersonalAccessToken/PersonalAccessTokenDeleteLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/PersonalAccessToken/PersonalAccessTokenIndexLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/PersonalAccessToken/PersonalAccessTokenRevokeLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$expires_in\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/PersonalAccessToken/PersonalAccessTokenStoreLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/PersonalAccessToken/PersonalAccessTokenStoreLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Logics/PersonalAccessToken/PersonalAccessTokenStoreLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$force\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/Roles/RoleActionStoreLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$roles\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/Roles/RoleActionStoreLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/User/UserBanLogic.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/User/UserDeleteLogic.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Logics/User/UserDeleteLogic.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isRoot\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Logics/User/UserDeleteLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$role_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/User/UserStoreLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$user_type_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/User/UserStoreLogic.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:users\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Logics/UserList/UserListStoreLogic.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:users\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Logics/UserList/UserListUpdateLogic.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\LaravelData\\Data\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Logics/UserList/UserListUsersLogic.php
+
+		-
+			message: '#^Property App\\Logics\\UserList\\UserListUsersLogic\:\:\$list \(App\\Models\\UserList\|null\) does not accept Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\|Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Logics/UserList/UserListUsersLogic.php
+
+		-
+			message: '#^Method App\\Models\\Application\:\:findBySlug\(\) should return static\(App\\Models\\Application\)\|null but returns App\\Models\\Application\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Application.php
+
+		-
+			message: '#^Method App\\Models\\Menu\:\:findBySlugAndApplication\(\) should return static\(App\\Models\\Menu\)\|null but returns App\\Models\\Menu\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Menu.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 3
+			path: app/Models/MenuItem.php
+
+		-
+			message: '#^Method App\\Models\\MenuItem\:\:findBySlugAndMenu\(\) should return static\(App\\Models\\MenuItem\)\|null but returns App\\Models\\MenuItem\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/MenuItem.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type App\\Enums\\MenuItemType\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 3
+			path: app/Models/MenuItem.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\Otp\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/Otp.php
+
+		-
+			message: '#^Cannot call method isPast\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/OtpChallenge.php
+
+		-
+			message: '#^Property App\\Models\\OtpDelivery\:\:\$status \(string\) does not accept App\\Enums\\OtpDeliveryStatus\:\:Failed\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Models/OtpDelivery.php
+
+		-
+			message: '#^Property App\\Models\\OtpDelivery\:\:\$status \(string\) does not accept App\\Enums\\OtpDeliveryStatus\:\:Sent\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Models/OtpDelivery.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:actions\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: app/Models/User.php

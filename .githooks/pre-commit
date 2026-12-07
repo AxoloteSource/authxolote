@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+PHP_BIN=$(command -v php8.4 || command -v php)
+
+STAGED_PHP=$(git diff --cached --name-only --diff-filter=ACM -- '*.php' || true)
+
+if [ -n "$STAGED_PHP" ]; then
+  echo "🎯 Running Pint on staged PHP files..."
+  echo "$STAGED_PHP" | xargs -d '\n' "$PHP_BIN" vendor/bin/pint --test
+
+  if [ -x "vendor/bin/phpstan" ] && [ -f "phpstan.neon" ]; then
+    echo "🔎 Running PHPStan on staged PHP files..."
+    echo "$STAGED_PHP" | xargs -d '\n' "$PHP_BIN" vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+  fi
+fi
