@@ -1,11 +1,13 @@
 # syntax=docker/dockerfile:1
 
+# Imagen base con las extensiones PHP ya compiladas (pdo_mysql, gd, zip, redis).
+# Se construye y escanea semanalmente (repo messages, Dockerfile.base-php).
+ARG BASE_IMAGE=ghcr.io/axolotesource/axolote-php-base:php8.4
+
 # ---------------------------------------------------------------------------
 # 1) PHP dependencies (Composer, no dev)
 # ---------------------------------------------------------------------------
-FROM dunglas/frankenphp:php8.4-trixie AS vendor
-
-RUN install-php-extensions zip gd
+FROM ${BASE_IMAGE} AS vendor
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
@@ -37,9 +39,7 @@ RUN composer dump-autoload --no-dev --optimize --classmap-authoritative \
 # ---------------------------------------------------------------------------
 # 2) Runtime image (FrankenPHP)
 # ---------------------------------------------------------------------------
-FROM dunglas/frankenphp:php8.4-trixie AS app
-
-RUN install-php-extensions pdo_mysql redis
+FROM ${BASE_IMAGE} AS app
 
 WORKDIR /app
 
