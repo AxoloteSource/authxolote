@@ -27,6 +27,7 @@ class CreateOtpChallengeData extends Data
         public string $purpose,
         public string $channel,
         public string $destination,
+        public ?string $logo_url = null,
     ) {}
 
     /**
@@ -40,6 +41,7 @@ class CreateOtpChallengeData extends Data
             'purpose' => ['required', 'string', Rule::enum(OtpPurpose::class)],
             'channel' => ['required', 'string', Rule::enum(OtpChannel::class)],
             'destination' => ['required', 'string', new OtpDestinationRule($channel)],
+            'logo_url' => ['nullable', 'url', 'max:2048'],
             'user_id' => ['prohibited'],
             'code_hash' => ['prohibited'],
             'expires_at' => ['prohibited'],

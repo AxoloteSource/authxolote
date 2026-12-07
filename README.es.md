@@ -34,14 +34,19 @@ Sigue estos pasos para poner en marcha el proyecto:
    - `ROOT_USER_PASSWORD`: La contraseña para el usuario root.
 
    **Variables de entorno para el envío de OTP:**
-   Los códigos OTP se envían de forma asíncrona mediante el servicio externo Messages. Configura:
+   Los códigos OTP se envían de forma asíncrona mediante el servicio externo Messages usando el paquete `axolote-source/messages-sdk`. Configura:
    - `OTP_DELIVERY_DRIVER`: Driver de envío. Usa `messages` (por defecto) para enviar a través del servicio Messages, o `fake` para solo registrar los códigos enviados (útil para desarrollo local y pruebas).
-   - `MESSAGES_BASE_URL`: URL base del servicio Messages. Es obligatoria cuando se usa el driver `messages`.
-   - `MESSAGES_OTP_ENDPOINT`: Ruta del endpoint que recibe los mensajes. Por defecto es `/messages`, pero puede variar según el endpoint de envío configurado en el servicio **Messages** — revisa las opciones disponibles en el repositorio de Messages (por ejemplo, `/api/v1/messages/email/send`).
-   - `MESSAGES_TOKEN`: Token Bearer utilizado para autenticarse contra el servicio Messages.
-   - `MESSAGES_TIMEOUT`: Tiempo de espera HTTP en segundos para las peticiones al servicio Messages. Por defecto `10`.
+   - `AXMESSAGES_URL`: URL base del servicio Messages, sin `/api/v1`. Es obligatoria cuando se usa el driver `messages`.
+   - `AXMESSAGES_TOKEN`: Token Bearer utilizado para autenticarse contra el servicio Messages.
+   - `AXMESSAGES_DEBUG`: Activa el log de depuración del SDK. Por defecto `false`.
+   - `AXMESSAGES_DISABLED`: No lo actives en producción; el SDK simularía entregas exitosas. Por defecto `false`.
+   - `OTP_EMAIL_TEMPLATE`: Plantilla de email usada para todos los propósitos excepto `password_reset`. Por defecto `verify_email`.
+   - `OTP_EMAIL_TEMPLATE_PASSWORD_RESET`: Plantilla de email usada para `password_reset`. Por defecto `forgot_password`.
+   - `OTP_WHATSAPP_TEMPLATE`: Nombre de la plantilla de WhatsApp. Por defecto `verify_email`; la plantilla debe existir en Messages antes de habilitar el canal.
 
-   Si `MESSAGES_BASE_URL` está vacío, el envío de OTP falla con el mensaje `The messages service is not configured.`.
+   `POST /api/v1/otp/challenges` acepta un `logo_url` opcional que se envía a la plantilla de email. Si se omite, el correo se envía sin logo.
+
+   Si `AXMESSAGES_URL` o `AXMESSAGES_TOKEN` están vacíos, el envío de OTP falla con el mensaje `The messages service is not configured.`.
 
    Genera la clave de la aplicación:
    ```bash

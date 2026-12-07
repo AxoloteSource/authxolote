@@ -7,7 +7,10 @@ use App\Enums\OtpChannel;
 use App\Enums\OtpPurpose;
 use App\Exceptions\Otp\OtpException;
 use App\Services\OtpMessage;
-use Illuminate\Support\Facades\Http;
+use AxoloteSource\MessagesSdk\AxMessages;
+use AxoloteSource\MessagesSdk\Clases\AxMessagesBase;
+use AxoloteSource\MessagesSdk\DTO\Message;
+use Throwable;
 
 class MessagesOtpSender implements OtpSender
 {
@@ -18,25 +21,80 @@ class MessagesOtpSender implements OtpSender
         string $destination,
         string $code,
         OtpPurpose $purpose,
+        ?string $logoUrl = null,
     ): ?string {
-        $config = config('services.messages');
+        $this->ensureDeliveryIsConfigured($channel);
 
-        if (empty($config['base_url'])) {
-            throw OtpException::deliveryNotConfigured();
+        try {
+            return $channel->isEmail()
+                ? $this->sendEmail($destination, $code, $purpose, $logoUrl)
+                : $this->sendWhatsapp($destination, $code);
+        } catch (OtpException $e) {
+            throw $e;
+        } catch (Throwable $e) {
+            throw OtpException::deliveryFailed($e->getMessage());
+        }
+    }
+
+    private function sendEmail(
+        string $destination,
+        string $code,
+        OtpPurpose $purpose,
+        ?string $logoUrl,
+    ): string {
+        $client = AxMessages::email();
+
+        $payload = $this->otpMessage->emailPayload($purpose, $code, $logoUrl) + [
+            'to' => $destination,
+        ];
+
+        return $this->providerId($client, $client->template($payload));
+    }
+
+    private function sendWhatsapp(string $destination, string $code): string
+    {
+        $client = AxMessages::whatsapp();
+        $payload = $this->otpMessage->whatsappPayload($code);
+
+        return $this->providerId(
+            $client,
+            $client->template(
+                $this->otpMessage->normalizePhone($destination),
+                $payload['template_name'],
+                $payload['params'],
+            ),
+        );
+    }
+
+    private function providerId(AxMessagesBase $client, ?Message $message): string
+    {
+        if ($message === null) {
+            $error = $client->getError();
+
+            throw OtpException::deliveryFailed((string) ($error['message'] ?? __('Unknown delivery error.')));
         }
 
-        $url = rtrim($config['base_url'], '/').'/'.ltrim($config['endpoint'] ?? '/messages', '/');
+        return (string) $message->id;
+    }
 
-        $response = Http::withToken($config['token'])
-            ->timeout((int) ($config['timeout'] ?? 10))
-            ->acceptJson()
-            ->post($url, $this->otpMessage->build($channel, $purpose, $code) + [
-                'to' => $destination,
-            ])
-            ->throw();
+    private function ensureDeliveryIsConfigured(OtpChannel $channel): void
+    {
+        if (config('axMessages.disabled')) {
+            throw OtpException::deliveryNotConfigured('AXMESSAGES_DISABLED is enabled');
+        }
 
-        return data_get($response->json(), 'id')
-            ?? data_get($response->json(), 'data.id')
-            ?? 'messages';
+        $url = trim((string) config('axMessages.url'));
+
+        if ($url === '' || $url === 'https://api.ejemplo.com') {
+            throw OtpException::deliveryNotConfigured('AXMESSAGES_URL is missing');
+        }
+
+        if (trim((string) config('axMessages.token')) === '') {
+            throw OtpException::deliveryNotConfigured('AXMESSAGES_TOKEN is missing');
+        }
+
+        if (! $channel->isEmail() && trim((string) config('otp.whatsapp.template')) === '') {
+            throw OtpException::channelNotConfigured($channel->value);
+        }
     }
 }

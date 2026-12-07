@@ -19,6 +19,7 @@ class OtpChallenge extends Model
         'purpose',
         'channel',
         'destination',
+        'logo_url',
         'code_hash',
         'expires_at',
         'verified_at',

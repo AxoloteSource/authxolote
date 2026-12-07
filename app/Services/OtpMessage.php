@@ -2,45 +2,69 @@
 
 namespace App\Services;
 
-use App\Enums\OtpChannel;
 use App\Enums\OtpPurpose;
-use App\Models\Setting;
 
 class OtpMessage
 {
     /**
-     * Build the message payload for the given channel and purpose.
+     * Build the email payload expected by the Messages service.
      *
-     * The returned array intentionally contains no OTP routing metadata beyond
-     * what the Messages service needs to deliver a single message.
-     *
-     * @return array{channel: string, message: string, subject?: string}
+     * @return array{template_name: string, subject: string, cc: null, params: array<int, array{key: string, value: string}>}
      */
-    public function build(OtpChannel $channel, OtpPurpose $purpose, string $code): array
+    public function emailPayload(OtpPurpose $purpose, string $code, ?string $logoUrl = null): array
     {
-        $payload = [
-            'channel' => $channel->value,
-            'message' => $this->body($purpose, $code),
+        $params = [
+            ['key' => 'appName', 'value' => (string) config('app.name')],
+            ['key' => 'code', 'value' => $code],
         ];
 
-        if ($channel->isEmail()) {
-            $payload['subject'] = $this->subject($purpose);
+        if (is_string($logoUrl) && trim($logoUrl) !== '') {
+            $params[] = ['key' => 'urlLogo', 'value' => $logoUrl];
         }
 
-        return $payload;
+        return [
+            'template_name' => $this->emailTemplate($purpose),
+            'subject' => $this->subject($purpose),
+            'cc' => null,
+            'params' => $params,
+        ];
+    }
+
+    /**
+     * Build the WhatsApp payload expected by the Messages service.
+     *
+     * @return array{template_name: string, params: array<int, array{key: string, value: string}>}
+     */
+    public function whatsappPayload(string $code): array
+    {
+        return [
+            'template_name' => (string) config('otp.whatsapp.template'),
+            'params' => [
+                ['key' => 'code', 'value' => $code],
+            ],
+        ];
     }
 
     public function subject(OtpPurpose $purpose): string
     {
-        return __('Your verification code');
+        return match ($purpose) {
+            OtpPurpose::PasswordReset => __('Your password reset code'),
+            default => __('Your verification code'),
+        };
     }
 
-    public function body(OtpPurpose $purpose, string $code): string
+    /**
+     * Normalize a phone destination to the digits-only format expected by WhatsApp.
+     */
+    public function normalizePhone(string $destination): string
     {
-        return __('Your :purpose verification code is :code. It expires in :minutes minutes. Do not share it with anyone.', [
-            'purpose' => $purpose->label(),
-            'code' => $code,
-            'minutes' => (int) ceil(Setting::getOtpChallengeExpirationSeconds() / 60),
-        ]);
+        return preg_replace('/\D/', '', $destination) ?? $destination;
+    }
+
+    private function emailTemplate(OtpPurpose $purpose): string
+    {
+        return $purpose === OtpPurpose::PasswordReset
+            ? (string) config('otp.email.password_reset_template')
+            : (string) config('otp.email.template');
     }
 }

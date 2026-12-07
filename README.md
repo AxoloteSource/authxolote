@@ -34,14 +34,19 @@ Follow these steps to get the project up and running:
    - `ROOT_USER_PASSWORD`: The password for the root user.
 
    **OTP delivery environment variables:**
-   OTP codes are delivered asynchronously through the external Messages service. Configure:
+   OTP codes are delivered asynchronously through the external Messages service using the `axolote-source/messages-sdk` package. Configure:
    - `OTP_DELIVERY_DRIVER`: Delivery driver. Use `messages` (default) to send through the Messages service, or `fake` to only record the sent codes (useful for local development and testing).
-   - `MESSAGES_BASE_URL`: Base URL of the Messages service. Required when using the `messages` driver.
-   - `MESSAGES_OTP_ENDPOINT`: Path of the endpoint that receives the messages. Defaults to `/messages`, though it can vary depending on the delivery endpoint configured in the **Messages** service — check the available delivery endpoints in the Messages repository (for example, `/api/v1/messages/email/send`).
-   - `MESSAGES_TOKEN`: Bearer token used to authenticate against the Messages service.
-   - `MESSAGES_TIMEOUT`: HTTP timeout in seconds for requests to the Messages service. Defaults to `10`.
+   - `AXMESSAGES_URL`: Base URL of the Messages service, without `/api/v1`. Required when using the `messages` driver.
+   - `AXMESSAGES_TOKEN`: Bearer token used to authenticate against the Messages service.
+   - `AXMESSAGES_DEBUG`: Enables SDK debug logging. Defaults to `false`.
+   - `AXMESSAGES_DISABLED`: Never enable it in production; the SDK would fake successful deliveries. Defaults to `false`.
+   - `OTP_EMAIL_TEMPLATE`: Email template used for every purpose except `password_reset`. Defaults to `verify_email`.
+   - `OTP_EMAIL_TEMPLATE_PASSWORD_RESET`: Email template used for `password_reset`. Defaults to `forgot_password`.
+   - `OTP_WHATSAPP_TEMPLATE`: WhatsApp template name. Defaults to `verify_email`; the template must exist in Messages before enabling the channel.
 
-   If `MESSAGES_BASE_URL` is empty, OTP delivery fails with the message `The messages service is not configured.`.
+   `POST /api/v1/otp/challenges` accepts an optional `logo_url` that is forwarded to the email template. When omitted, the email is sent without a logo.
+
+   If `AXMESSAGES_URL` or `AXMESSAGES_TOKEN` is empty, OTP delivery fails with the message `The messages service is not configured.`.
 
    Generate the application key:
    ```bash
