@@ -99,7 +99,7 @@ jobs:
 
           if [ -n "${{ github.base_ref }}" ]; then
             BASE_BRANCH="origin/${{ github.base_ref }}"
-            git fetch origin "${BASE_BRANCH#origin/}" --depth=1 || true
+            git fetch origin "${BASE_BRANCH#origin/}" || true
             if git rev-parse --verify "$BASE_BRANCH" >/dev/null 2>&1; then
               "$GITLEAKS_BIN" git --log-opts="${BASE_BRANCH}..HEAD" --verbose --redact
             else
