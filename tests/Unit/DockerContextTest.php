@@ -19,6 +19,29 @@ class DockerContextTest extends TestCase
         $this->assertStringContainsString('test ! -e storage/oauth-public.key', $dockerfile);
     }
 
+    public function test_docker_compose_forwards_otp_messages_environment_variables(): void
+    {
+        $compose = $this->contents('docker-compose.yml');
+
+        foreach ([
+            'OTP_DELIVERY_DRIVER:',
+            'MESSAGES_BASE_URL:',
+            'MESSAGES_OTP_ENDPOINT:',
+            'MESSAGES_TOKEN:',
+            'MESSAGES_TIMEOUT:',
+        ] as $variable) {
+            $this->assertStringContainsString($variable, $compose);
+        }
+    }
+
+    public function test_entrypoint_validates_passport_keys_and_skips_generation_in_production(): void
+    {
+        $entrypoint = $this->contents('entrypoint.sh');
+
+        $this->assertStringContainsString('php artisan passport:keys:validate', $entrypoint);
+        $this->assertStringContainsString('${APP_ENV:-production}" != "production"', $entrypoint);
+    }
+
     private function contents(string $file): string
     {
         return (string) file_get_contents($this->path($file));
