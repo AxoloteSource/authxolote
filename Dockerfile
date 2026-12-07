@@ -2,7 +2,7 @@
 
 # Imagen base con las extensiones PHP ya compiladas (pdo_mysql, gd, zip, redis).
 # Se construye y escanea semanalmente (repo messages, Dockerfile.base-php).
-ARG BASE_IMAGE=ghcr.io/axolotesource/axolote-php-base:php8.4
+ARG BASE_IMAGE=ghcr.io/axolotesource/laraaxmessages-base:php8.4-slim
 
 # ---------------------------------------------------------------------------
 # 1) PHP dependencies (Composer, no dev)
