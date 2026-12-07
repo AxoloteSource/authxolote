@@ -69,7 +69,11 @@ services:
     volumes:
       - storage:/app/storage
     healthcheck:
-      disable: true
+      test: ["CMD-SHELL", "php -r 'foreach (glob(\"/proc/[0-9]*/cmdline\") as $$f) if (str_contains((string)@file_get_contents($$f), \"queue:work\")) exit(0); exit(1);'"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     depends_on:
       app:
         condition: service_healthy
