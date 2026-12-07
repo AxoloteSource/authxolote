@@ -67,12 +67,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/AxoloteSource/messages-sdk.git",
-                "reference": "2599581a19c7b43b1760d32cf710a4124f569036"
+                "reference": "5d8e256e796c867357611f37691860fd029b6a60"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/AxoloteSource/messages-sdk/zipball/2599581a19c7b43b1760d32cf710a4124f569036",
-                "reference": "2599581a19c7b43b1760d32cf710a4124f569036",
+                "url": "https://api.github.com/repos/AxoloteSource/messages-sdk/zipball/5d8e256e796c867357611f37691860fd029b6a60",
+                "reference": "5d8e256e796c867357611f37691860fd029b6a60",
                 "shasum": ""
             },
             "require": {
@@ -112,7 +112,7 @@
                 "issues": "https://github.com/AxoloteSource/messages-sdk/issues",
                 "source": "https://github.com/AxoloteSource/messages-sdk/tree/main"
             },
-            "time": "2026-10-30T04:30:37+00:00"
+            "time": "2026-12-07T23:19:34+00:00"
         },
         {
             "name": "brick/math",
