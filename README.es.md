@@ -37,7 +37,7 @@ Sigue estos pasos para poner en marcha el proyecto:
    Los códigos OTP se envían de forma asíncrona mediante el servicio externo Messages. Configura:
    - `OTP_DELIVERY_DRIVER`: Driver de envío. Usa `messages` (por defecto) para enviar a través del servicio Messages, o `fake` para solo registrar los códigos enviados (útil para desarrollo local y pruebas).
    - `MESSAGES_BASE_URL`: URL base del servicio Messages. Es obligatoria cuando se usa el driver `messages`.
-   - `MESSAGES_OTP_ENDPOINT`: Ruta del endpoint que recibe los mensajes. Por defecto `/messages`.
+   - `MESSAGES_OTP_ENDPOINT`: Ruta del endpoint que recibe los mensajes. Por defecto es `/messages`, pero puede variar según el endpoint de envío configurado en el servicio **Messages** — revisa las opciones disponibles en el repositorio de Messages (por ejemplo, `/api/v1/messages/email/send`).
    - `MESSAGES_TOKEN`: Token Bearer utilizado para autenticarse contra el servicio Messages.
    - `MESSAGES_TIMEOUT`: Tiempo de espera HTTP en segundos para las peticiones al servicio Messages. Por defecto `10`.
 
