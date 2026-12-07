@@ -12,14 +12,25 @@ use App\Exceptions\Otp\OtpException;
 use App\Jobs\SendOtpJob;
 use App\Models\OtpChallenge;
 use App\Models\OtpDelivery;
+use AxoloteSource\MessagesSdk\AxMessages;
+use AxoloteSource\MessagesSdk\Clases\AxMessagesBase;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
-use Illuminate\Support\Facades\Http;
+use Illuminate\Http\Client\Factory as HttpFactory;
+use Illuminate\Http\Client\Request;
+use ReflectionClass;
 use RuntimeException;
 use Tests\TestCase;
 
 class OtpDeliveryTest extends TestCase
 {
     use DatabaseTransactions;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        AxMessages::fake(false);
+    }
 
     public function test_fake_otp_sender_is_resolved_in_testing(): void
     {
@@ -36,7 +47,7 @@ class OtpDeliveryTest extends TestCase
 
     public function test_send_otp_job_uses_otp_sender_and_marks_delivery_sent(): void
     {
-        $challenge = OtpChallenge::factory()->create();
+        $challenge = OtpChallenge::factory()->create(['logo_url' => 'https://cdn.test/logo.png']);
         $delivery = OtpDelivery::factory()->create(['otp_challenge_id' => $challenge->id]);
         $sender = new FakeOtpSender;
 
@@ -49,6 +60,7 @@ class OtpDeliveryTest extends TestCase
         $this->assertNotNull($delivery->sent_at);
         $this->assertEquals('fake', $delivery->provider);
         $this->assertCount(1, $sender->sent);
+        $this->assertSame('https://cdn.test/logo.png', $sender->sent[0]['logo_url']);
     }
 
     public function test_delivery_is_marked_failed_when_sender_fails(): void
@@ -58,7 +70,7 @@ class OtpDeliveryTest extends TestCase
 
         $sender = new class implements OtpSender
         {
-            public function send(OtpChannel $channel, string $destination, string $code, OtpPurpose $purpose): ?string
+            public function send(OtpChannel $channel, string $destination, string $code, OtpPurpose $purpose, ?string $logoUrl = null): ?string
             {
                 throw new RuntimeException('Provider unavailable');
             }
@@ -80,39 +92,207 @@ class OtpDeliveryTest extends TestCase
         $this->assertStringContainsString('Provider unavailable', $delivery->error);
     }
 
-    public function test_messages_sender_posts_the_expected_payload(): void
+    public function test_messages_sender_posts_the_expected_email_payload(): void
     {
-        config([
-            'services.messages.base_url' => 'https://messages.test',
-            'services.messages.endpoint' => '/messages',
-            'services.messages.token' => 'secret-token',
-        ]);
+        $this->configureMessages();
 
-        Http::fake([
-            '*' => Http::response(['id' => 'msg_123'], 200),
-        ]);
+        $factory = $this->fakeMessagesResponse();
 
-        $sender = app(MessagesOtpSender::class);
+        $provider = app(MessagesOtpSender::class)->send(
+            OtpChannel::Email,
+            'user@example.com',
+            '483921',
+            OtpPurpose::Login,
+            'https://cdn.test/logo.png',
+        );
 
-        $provider = $sender->send(OtpChannel::Email, 'user@example.com', '483921', OtpPurpose::Login);
+        $this->assertSame('123', $provider);
 
-        $this->assertEquals('msg_123', $provider);
+        $factory->assertSent(function (Request $request) {
+            $params = collect($request['params'])->pluck('value', 'key')->all();
 
-        Http::assertSent(function ($request) {
-            return $request->url() === 'https://messages.test/messages'
+            return $request->url() === 'https://messages.test/api/v1/messages/email/send'
                 && $request->hasHeader('Authorization', 'Bearer secret-token')
-                && $request['channel'] === 'email'
+                && $request['template_name'] === 'verify_email'
                 && $request['to'] === 'user@example.com'
-                && str_contains((string) $request['message'], '483921');
+                && array_key_exists('cc', $request->data())
+                && $request['cc'] === null
+                && ! array_key_exists('channel', $request->data())
+                && ! array_key_exists('message', $request->data())
+                && $params['code'] === '483921'
+                && $params['appName'] === config('app.name')
+                && $params['urlLogo'] === 'https://cdn.test/logo.png';
         });
     }
 
-    public function test_messages_sender_throws_when_not_configured(): void
+    public function test_messages_sender_omits_the_logo_when_it_is_not_provided(): void
     {
-        config(['services.messages.base_url' => null]);
+        $this->configureMessages();
+
+        $factory = $this->fakeMessagesResponse();
+
+        app(MessagesOtpSender::class)->send(
+            OtpChannel::Email,
+            'user@example.com',
+            '483921',
+            OtpPurpose::Login,
+        );
+
+        $factory->assertSent(function (Request $request) {
+            $params = collect($request['params'])->pluck('value', 'key')->all();
+
+            return $params['code'] === '483921'
+                && ! array_key_exists('urlLogo', $params);
+        });
+    }
+
+    public function test_password_reset_uses_the_forgot_password_template(): void
+    {
+        $this->configureMessages();
+
+        $factory = $this->fakeMessagesResponse();
+
+        app(MessagesOtpSender::class)->send(
+            OtpChannel::Email,
+            'user@example.com',
+            '483921',
+            OtpPurpose::PasswordReset,
+        );
+
+        $factory->assertSent(fn (Request $request) => $request['template_name'] === 'forgot_password');
+    }
+
+    public function test_messages_sender_posts_the_expected_whatsapp_payload(): void
+    {
+        $this->configureMessages();
+
+        $factory = $this->fakeMessagesResponse();
+
+        $provider = app(MessagesOtpSender::class)->send(
+            OtpChannel::Whatsapp,
+            '+5213121234567',
+            '483921',
+            OtpPurpose::Login,
+        );
+
+        $this->assertSame('123', $provider);
+
+        $factory->assertSent(function (Request $request) {
+            $params = collect($request['params'])->pluck('value', 'key')->all();
+
+            return $request->url() === 'https://messages.test/api/v1/messages/whatsapp/send'
+                && $request->hasHeader('Authorization', 'Bearer secret-token')
+                && $request['template_name'] === 'verify_email'
+                && $request['phone_number'] === '5213121234567'
+                && $params['code'] === '483921';
+        });
+    }
+
+    public function test_messages_sender_throws_when_the_sdk_rejects_the_delivery(): void
+    {
+        $this->configureMessages();
+
+        $this->fakeMessagesResponse(422, [
+            'status' => 'error',
+            'message' => 'Template not found',
+            'data' => [],
+        ]);
 
         $this->expectException(OtpException::class);
+        $this->expectExceptionMessage('Template not found');
+
+        app(MessagesOtpSender::class)->send(
+            OtpChannel::Email,
+            'user@example.com',
+            '483921',
+            OtpPurpose::Login,
+        );
+    }
+
+    public function test_messages_sender_throws_when_the_url_is_missing(): void
+    {
+        config([
+            'axMessages.url' => '',
+            'axMessages.token' => 'secret-token',
+        ]);
+
+        $this->expectException(OtpException::class);
+        $this->expectExceptionMessage('AXMESSAGES_URL');
+
+        app(MessagesOtpSender::class)->send(OtpChannel::Email, 'user@example.com', '483921', OtpPurpose::Login);
+    }
+
+    public function test_messages_sender_throws_when_the_token_is_missing(): void
+    {
+        config([
+            'axMessages.url' => 'https://messages.test',
+            'axMessages.token' => '',
+        ]);
+
+        $this->expectException(OtpException::class);
+        $this->expectExceptionMessage('AXMESSAGES_TOKEN');
+
+        app(MessagesOtpSender::class)->send(OtpChannel::Email, 'user@example.com', '483921', OtpPurpose::Login);
+    }
+
+    public function test_messages_sender_throws_when_the_sdk_is_disabled(): void
+    {
+        $this->configureMessages();
+        config(['axMessages.disabled' => true]);
+
+        $this->expectException(OtpException::class);
+        $this->expectExceptionMessage('AXMESSAGES_DISABLED');
+
+        app(MessagesOtpSender::class)->send(OtpChannel::Email, 'user@example.com', '483921', OtpPurpose::Login);
+    }
+
+    public function test_messages_sender_throws_when_the_whatsapp_template_is_empty(): void
+    {
+        $this->configureMessages();
+        config(['otp.whatsapp.template' => '']);
+
+        $this->expectException(OtpException::class);
+        $this->expectExceptionMessage('whatsapp');
 
         app(MessagesOtpSender::class)->send(OtpChannel::Whatsapp, '+5213121234567', '483921', OtpPurpose::Login);
+    }
+
+    private function configureMessages(): void
+    {
+        config([
+            'axMessages.url' => 'https://messages.test',
+            'axMessages.token' => 'secret-token',
+            'axMessages.disabled' => false,
+            'otp.email.template' => 'verify_email',
+            'otp.email.password_reset_template' => 'forgot_password',
+            'otp.whatsapp.template' => 'verify_email',
+        ]);
+    }
+
+    private function fakeMessagesResponse(int $status = 200, ?array $body = null): HttpFactory
+    {
+        $body ??= [
+            'status' => 'OK',
+            'message' => null,
+            'data' => [
+                'id' => 123,
+                'channel_provider_id' => '9f1b2c34-5d6e-4f70-8a9b-0c1d2e3f4a5b',
+                'message_status_id' => 2,
+                'created_user_id' => '1',
+                'attempts' => 1,
+                'updated_at' => '2026-12-07 00:00:00',
+                'created_at' => '2026-12-07 00:00:00',
+                'message_histories' => [],
+            ],
+        ];
+
+        $factory = new HttpFactory;
+        $factory->fake(['*' => $factory->response($body, $status)]);
+
+        $property = (new ReflectionClass(AxMessagesBase::class))->getProperty('httpClient');
+        $property->setAccessible(true);
+        $property->setValue(null, $factory);
+
+        return $factory;
     }
 }

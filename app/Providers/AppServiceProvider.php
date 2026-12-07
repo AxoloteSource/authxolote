@@ -21,7 +21,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(OtpSender::class, function () {
-            return match (config('services.messages.driver')) {
+            return match (config('otp.delivery_driver')) {
                 'fake' => new FakeOtpSender,
                 default => $this->app->make(MessagesOtpSender::class),
             };
@@ -33,6 +33,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        config(['axMessages.url' => rtrim((string) config('axMessages.url'), '/')]);
+
         Passport::enablePasswordGrant();
 
         RateLimiter::for('login', function (Request $request): array {

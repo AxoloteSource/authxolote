@@ -25,13 +25,18 @@ class DockerContextTest extends TestCase
 
         foreach ([
             'OTP_DELIVERY_DRIVER:',
-            'MESSAGES_BASE_URL:',
-            'MESSAGES_OTP_ENDPOINT:',
-            'MESSAGES_TOKEN:',
-            'MESSAGES_TIMEOUT:',
+            'AXMESSAGES_URL:',
+            'AXMESSAGES_TOKEN:',
+            'AXMESSAGES_DEBUG:',
+            'AXMESSAGES_DISABLED:',
+            'OTP_EMAIL_TEMPLATE:',
+            'OTP_EMAIL_TEMPLATE_PASSWORD_RESET:',
+            'OTP_WHATSAPP_TEMPLATE:',
         ] as $variable) {
             $this->assertStringContainsString($variable, $compose);
         }
+
+        $this->assertStringNotContainsString('MESSAGES_OTP_ENDPOINT:', $compose);
     }
 
     public function test_entrypoint_validates_passport_keys_and_skips_generation_in_production(): void

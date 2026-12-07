@@ -29,6 +29,7 @@ class SendOtpJob implements ShouldBeEncrypted, ShouldQueue
                 $this->delivery->destination,
                 $this->code,
                 $this->challenge->purpose,
+                $this->challenge->logo_url,
             );
 
             $this->delivery->markAsSent($provider);

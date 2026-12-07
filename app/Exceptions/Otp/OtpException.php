@@ -41,9 +41,23 @@ class OtpException extends RuntimeException
         return new self(__('Invalid token.'));
     }
 
-    public static function deliveryNotConfigured(): self
+    public static function deliveryNotConfigured(?string $detail = null): self
     {
+        if ($detail) {
+            return new self(__('The messages service is not configured: :detail', ['detail' => $detail]));
+        }
+
         return new self(__('The messages service is not configured.'));
+    }
+
+    public static function deliveryFailed(string $reason): self
+    {
+        return new self(__('The messages service rejected the delivery: :reason', ['reason' => $reason]));
+    }
+
+    public static function channelNotConfigured(string $channel): self
+    {
+        return new self(__('The :channel OTP channel is not configured.', ['channel' => $channel]));
     }
 
     public static function fromReason(string $reason): self

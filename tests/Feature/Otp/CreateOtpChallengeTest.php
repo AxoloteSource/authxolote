@@ -277,6 +277,54 @@ class CreateOtpChallengeTest extends TestCase
         $this->assertStringContainsString('Too many OTP requests', $response->json('message'));
     }
 
+    public function test_logo_url_is_persisted_and_forwarded_to_the_job(): void
+    {
+        Queue::fake();
+
+        $this->postJson('/api/v1/otp/challenges', [
+            'purpose' => 'login',
+            'channel' => 'email',
+            'destination' => 'otp-logo@example.com',
+            'logo_url' => 'https://cdn.test/logo.png',
+        ])->assertStatus(201);
+
+        $this->assertDatabaseHas('otp_challenges', [
+            'destination' => 'otp-logo@example.com',
+            'logo_url' => 'https://cdn.test/logo.png',
+        ]);
+
+        Queue::assertPushed(
+            SendOtpJob::class,
+            fn (SendOtpJob $job) => $job->challenge->logo_url === 'https://cdn.test/logo.png',
+        );
+    }
+
+    public function test_logo_url_is_optional(): void
+    {
+        Queue::fake();
+
+        $this->postJson('/api/v1/otp/challenges', [
+            'purpose' => 'login',
+            'channel' => 'email',
+            'destination' => 'otp-no-logo@example.com',
+        ])->assertStatus(201);
+
+        $this->assertDatabaseHas('otp_challenges', [
+            'destination' => 'otp-no-logo@example.com',
+            'logo_url' => null,
+        ]);
+    }
+
+    public function test_invalid_logo_url_is_rejected(): void
+    {
+        $this->assertValidationFails([
+            'purpose' => 'login',
+            'channel' => 'email',
+            'destination' => 'user@example.com',
+            'logo_url' => 'not-a-url',
+        ], 'logo_url');
+    }
+
     private function allowMultipleChallenges(): void
     {
         Setting::where('name', 'otp_resend_cooldown_seconds')->update(['value' => '0']);

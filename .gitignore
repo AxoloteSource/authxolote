@@ -35,3 +35,6 @@ _ide_helper_models.php
 
 # Issues locales (no versionados)
 /issues/
+
+# Harness (notas locales: planes e issues; no versionar)
+/harness
