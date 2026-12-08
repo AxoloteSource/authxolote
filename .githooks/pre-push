@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# validacion de composer/phpstan completos + tipos TS antes de subir. Los tests completos viven en CI.
+set -euo pipefail
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
+
+if [ -x vendor/bin/phpstan ] && [ -f phpstan.neon ]; then
+  PHP_BIN=$(command -v php8.4 || command -v php || true)
+  if [ -n "$PHP_BIN" ]; then
+    echo "pre-push: PHPStan (analisis completo)..."
+    "$PHP_BIN" vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+  fi
+fi
+
+if [ -f package.json ] && grep -q '"types"' package.json && command -v pnpm >/dev/null 2>&1 && [ -d node_modules ]; then
+  echo "pre-push: tsc (pnpm run types)..."
+  pnpm run types
+fi
+exit 0
