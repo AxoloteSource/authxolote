@@ -10,6 +10,7 @@ use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Support\Facades\Mail;
 use Laravel\Passport\Passport;
+use RuntimeException;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -33,8 +34,26 @@ abstract class TestCase extends BaseTestCase
      */
     protected function migrateDatabases(): void
     {
+        $this->ensureTestingEnvironment();
+
         $this->artisan('migrate:fresh');
         $this->artisan('db:seed');
+    }
+
+    /**
+     * Prevent a stale config cache from pointing the test suite at a local
+     * database and wiping it with migrate:fresh.
+     */
+    protected function ensureTestingEnvironment(): void
+    {
+        if (config('app.env') === 'testing') {
+            return;
+        }
+
+        throw new RuntimeException(
+            'Refusing to migrate outside the testing environment. '.
+            'The config cache is probably stale; run `php artisan optimize:clear` before the test suite.'
+        );
     }
 
     public function loginAdmin(): User
