@@ -68,6 +68,8 @@ return [
         'auth.personal-access-tokens.store' => 'actions.personal_access_tokens_store',
         'auth.personal-access-tokens.revoke' => 'actions.personal_access_tokens_revoke',
         'auth.personal-access-tokens.destroy' => 'actions.personal_access_tokens_destroy',
+        'auth.issues.index' => 'actions.issues_index',
+        'auth.issues.show' => 'actions.issues_show',
     ],
 
 ];

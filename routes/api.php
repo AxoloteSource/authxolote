@@ -16,5 +16,6 @@ Route::middleware(['auth:api', 'notBanned'])->group(function () {
     Route::prefix('menus')->group(base_path('routes/modules/menus.php'));
     Route::prefix('menu-items')->group(base_path('routes/modules/menu-items.php'));
     Route::prefix('personal-access-tokens')->group(base_path('routes/modules/personal-access-tokens.php'));
+    Route::prefix('issues')->group(base_path('routes/modules/issues.php'));
     Route::prefix('')->group(base_path('routes/modules/flow.php'));
 });

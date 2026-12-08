@@ -6,10 +6,14 @@ use App\Contracts\OtpSender;
 use App\Delivery\FakeOtpSender;
 use App\Delivery\MessagesOtpSender;
 use App\Enums\OtpChannel;
+use App\Enums\OtpConfigurationIssue;
 use App\Enums\OtpDeliveryStatus;
 use App\Enums\OtpPurpose;
+use App\Exceptions\Otp\OtpConfigurationException;
 use App\Exceptions\Otp\OtpException;
 use App\Jobs\SendOtpJob;
+use App\Logics\Issue\IssueStoreLogic;
+use App\Models\Issue;
 use App\Models\OtpChallenge;
 use App\Models\OtpDelivery;
 use AxoloteSource\MessagesSdk\AxMessages;
@@ -52,7 +56,7 @@ class OtpDeliveryTest extends TestCase
         $sender = new FakeOtpSender;
 
         $job = new SendOtpJob($challenge, $delivery, '123456');
-        $job->handle($sender);
+        $job->handle($sender, app(IssueStoreLogic::class));
 
         $delivery->refresh();
 
@@ -79,7 +83,7 @@ class OtpDeliveryTest extends TestCase
         $job = new SendOtpJob($challenge, $delivery, '123456');
 
         try {
-            $job->handle($sender);
+            $job->handle($sender, app(IssueStoreLogic::class));
             $this->fail('Expected the sender to throw.');
         } catch (RuntimeException) {
             // expected
@@ -90,6 +94,47 @@ class OtpDeliveryTest extends TestCase
         $this->assertEquals(OtpDeliveryStatus::Failed, $delivery->status);
         $this->assertNotNull($delivery->failed_at);
         $this->assertStringContainsString('Provider unavailable', $delivery->error);
+    }
+
+    public function test_send_otp_job_records_configuration_issues(): void
+    {
+        $challenge = OtpChallenge::factory()->create([
+            'channel' => OtpChannel::Email->value,
+            'purpose' => OtpPurpose::Login->value,
+        ]);
+        $delivery = OtpDelivery::factory()->create([
+            'otp_challenge_id' => $challenge->id,
+            'channel' => OtpChannel::Email->value,
+            'destination' => 'jane.doe@example.com',
+        ]);
+
+        $sender = new class implements OtpSender
+        {
+            public function send(OtpChannel $channel, string $destination, string $code, OtpPurpose $purpose, ?string $logoUrl = null): ?string
+            {
+                throw new OtpConfigurationException(OtpConfigurationIssue::MessagesUrlMissing);
+            }
+        };
+
+        try {
+            (new SendOtpJob($challenge, $delivery, '123456'))
+                ->handle($sender, app(IssueStoreLogic::class));
+            $this->fail('Expected the sender to throw.');
+        } catch (OtpConfigurationException) {
+            // expected
+        }
+
+        $delivery->refresh();
+
+        $this->assertEquals(OtpDeliveryStatus::Failed, $delivery->status);
+
+        $issue = Issue::query()->firstOrFail();
+
+        $this->assertSame('messages.url_missing', $issue->code);
+        $this->assertSame('j***@example.com', $issue->context['destination']);
+        $this->assertSame(1, $issue->occurrences);
+        $this->assertStringNotContainsString('123456', json_encode($issue->context));
+        $this->assertArrayNotHasKey('code', $issue->context);
     }
 
     public function test_messages_sender_posts_the_expected_email_payload(): void
@@ -216,10 +261,7 @@ class OtpDeliveryTest extends TestCase
             'axMessages.token' => 'secret-token',
         ]);
 
-        $this->expectException(OtpException::class);
-        $this->expectExceptionMessage('AXMESSAGES_URL');
-
-        app(MessagesOtpSender::class)->send(OtpChannel::Email, 'user@example.com', '483921', OtpPurpose::Login);
+        $this->assertConfigurationIssue(OtpConfigurationIssue::MessagesUrlMissing);
     }
 
     public function test_messages_sender_throws_when_the_token_is_missing(): void
@@ -229,10 +271,7 @@ class OtpDeliveryTest extends TestCase
             'axMessages.token' => '',
         ]);
 
-        $this->expectException(OtpException::class);
-        $this->expectExceptionMessage('AXMESSAGES_TOKEN');
-
-        app(MessagesOtpSender::class)->send(OtpChannel::Email, 'user@example.com', '483921', OtpPurpose::Login);
+        $this->assertConfigurationIssue(OtpConfigurationIssue::MessagesTokenMissing);
     }
 
     public function test_messages_sender_throws_when_the_sdk_is_disabled(): void
@@ -240,10 +279,7 @@ class OtpDeliveryTest extends TestCase
         $this->configureMessages();
         config(['axMessages.disabled' => true]);
 
-        $this->expectException(OtpException::class);
-        $this->expectExceptionMessage('AXMESSAGES_DISABLED');
-
-        app(MessagesOtpSender::class)->send(OtpChannel::Email, 'user@example.com', '483921', OtpPurpose::Login);
+        $this->assertConfigurationIssue(OtpConfigurationIssue::MessagesDisabled);
     }
 
     public function test_messages_sender_throws_when_the_whatsapp_template_is_empty(): void
@@ -251,10 +287,44 @@ class OtpDeliveryTest extends TestCase
         $this->configureMessages();
         config(['otp.whatsapp.template' => '']);
 
-        $this->expectException(OtpException::class);
-        $this->expectExceptionMessage('whatsapp');
+        $this->assertConfigurationIssue(
+            OtpConfigurationIssue::MessagesWhatsappTemplateMissing,
+            OtpChannel::Whatsapp,
+            '+5213121234567',
+        );
+    }
 
-        app(MessagesOtpSender::class)->send(OtpChannel::Whatsapp, '+5213121234567', '483921', OtpPurpose::Login);
+    public function test_messages_sender_throws_when_the_email_template_is_empty(): void
+    {
+        $this->configureMessages();
+        config(['otp.email.template' => '']);
+
+        $this->assertConfigurationIssue(OtpConfigurationIssue::MessagesEmailTemplateMissing);
+    }
+
+    public function test_messages_sender_throws_when_the_password_reset_template_is_empty(): void
+    {
+        $this->configureMessages();
+        config(['otp.email.password_reset_template' => '']);
+
+        $this->assertConfigurationIssue(
+            OtpConfigurationIssue::MessagesEmailTemplateMissing,
+            purpose: OtpPurpose::PasswordReset,
+        );
+    }
+
+    private function assertConfigurationIssue(
+        OtpConfigurationIssue $issue,
+        OtpChannel $channel = OtpChannel::Email,
+        string $destination = 'user@example.com',
+        OtpPurpose $purpose = OtpPurpose::Login,
+    ): void {
+        try {
+            app(MessagesOtpSender::class)->send($channel, $destination, '483921', $purpose);
+            $this->fail('Expected the sender to throw a configuration exception.');
+        } catch (OtpConfigurationException $exception) {
+            $this->assertSame($issue, $exception->issue);
+        }
     }
 
     private function configureMessages(): void
