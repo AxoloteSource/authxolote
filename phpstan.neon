@@ -7,5 +7,8 @@ parameters:
     paths:
         - app/
 
+    # Parse casts() methods so enum/date casts are reflected in the model types.
+    parseModelCastsMethod: true
+
     # Level 0 is the loosest and level 10 is the strictest.
     level: 4

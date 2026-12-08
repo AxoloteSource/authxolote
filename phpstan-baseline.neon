@@ -145,18 +145,6 @@ parameters:
 			path: app/Http/Resources/MenuItem/MenuItemShowResource.php
 
 		-
-			message: '#^Cannot access property \$value on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Http/Resources/Otp/OtpChallengeResource.php
-
-		-
-			message: '#^Cannot call method diffInSeconds\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Http/Resources/Otp/OtpChallengeResource.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
 			identifier: property.notFound
 			count: 1
@@ -809,24 +797,6 @@ parameters:
 			identifier: property.phpDocType
 			count: 1
 			path: app/Models/Otp.php
-
-		-
-			message: '#^Cannot call method isPast\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Models/OtpChallenge.php
-
-		-
-			message: '#^Property App\\Models\\OtpDelivery\:\:\$status \(string\) does not accept App\\Enums\\OtpDeliveryStatus\:\:Failed\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: app/Models/OtpDelivery.php
-
-		-
-			message: '#^Property App\\Models\\OtpDelivery\:\:\$status \(string\) does not accept App\\Enums\\OtpDeliveryStatus\:\:Sent\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: app/Models/OtpDelivery.php
 
 		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:actions\(\)\.$#'

@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 use Spatie\LaravelData\Data;
 
 class IssueStoreLogic extends StoreLogic
@@ -31,10 +32,12 @@ class IssueStoreLogic extends StoreLogic
 
     protected function initializer(): bool
     {
-        $this->fingerprint = sha1($this->input->code.'|'.$this->input->exception);
-        $this->input->context = $this->maskContext($this->input->context);
-        $this->input->trace = is_string($this->input->trace)
-            ? Str::limit($this->input->trace, 8192, '')
+        $input = $this->data();
+
+        $this->fingerprint = sha1($input->code.'|'.$input->exception);
+        $input->context = $this->maskContext($input->context);
+        $input->trace = is_string($input->trace)
+            ? Str::limit($input->trace, 8192, '')
             : null;
 
         return true;
@@ -82,17 +85,28 @@ class IssueStoreLogic extends StoreLogic
      */
     private function values(): array
     {
+        $input = $this->data();
+
         return [
-            'code' => $this->input->code,
-            'type' => $this->input->type,
-            'severity' => $this->input->severity,
-            'message' => $this->input->message,
-            'context' => $this->input->context,
-            'exception' => $this->input->exception,
-            'file' => $this->input->file,
-            'line' => $this->input->line,
-            'trace' => $this->input->trace,
+            'code' => $input->code,
+            'type' => $input->type,
+            'severity' => $input->severity,
+            'message' => $input->message,
+            'context' => $input->context,
+            'exception' => $input->exception,
+            'file' => $input->file,
+            'line' => $input->line,
+            'trace' => $input->trace,
         ];
+    }
+
+    private function data(): IssueStoreData
+    {
+        if (! $this->input instanceof IssueStoreData) {
+            throw new InvalidArgumentException('IssueStoreLogic expects an IssueStoreData input.');
+        }
+
+        return $this->input;
     }
 
     /**
