@@ -61,7 +61,7 @@ class OtpMessage
         return preg_replace('/\D/', '', $destination) ?? $destination;
     }
 
-    private function emailTemplate(OtpPurpose $purpose): string
+    public function emailTemplate(OtpPurpose $purpose): string
     {
         return $purpose === OtpPurpose::PasswordReset
             ? (string) config('otp.email.password_reset_template')

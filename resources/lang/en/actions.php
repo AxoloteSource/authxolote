@@ -55,5 +55,7 @@ return [
     'personal_access_tokens_store' => 'Create personal access tokens',
     'personal_access_tokens_revoke' => 'Revoke personal access tokens',
     'personal_access_tokens_destroy' => 'Delete personal access tokens',
+    'issues_index' => 'List configuration issues',
+    'issues_show' => 'View configuration issues',
 
 ];

@@ -4,7 +4,9 @@ namespace App\Delivery;
 
 use App\Contracts\OtpSender;
 use App\Enums\OtpChannel;
+use App\Enums\OtpConfigurationIssue;
 use App\Enums\OtpPurpose;
+use App\Exceptions\Otp\OtpConfigurationException;
 use App\Exceptions\Otp\OtpException;
 use App\Services\OtpMessage;
 use AxoloteSource\MessagesSdk\AxMessages;
@@ -23,7 +25,7 @@ class MessagesOtpSender implements OtpSender
         OtpPurpose $purpose,
         ?string $logoUrl = null,
     ): ?string {
-        $this->ensureDeliveryIsConfigured($channel);
+        $this->ensureDeliveryIsConfigured($channel, $purpose);
 
         try {
             return $channel->isEmail()
@@ -77,24 +79,28 @@ class MessagesOtpSender implements OtpSender
         return (string) $message->id;
     }
 
-    private function ensureDeliveryIsConfigured(OtpChannel $channel): void
+    private function ensureDeliveryIsConfigured(OtpChannel $channel, OtpPurpose $purpose): void
     {
         if (config('axMessages.disabled')) {
-            throw OtpException::deliveryNotConfigured('AXMESSAGES_DISABLED is enabled');
+            throw new OtpConfigurationException(OtpConfigurationIssue::MessagesDisabled);
         }
 
         $url = trim((string) config('axMessages.url'));
 
         if ($url === '' || $url === 'https://api.ejemplo.com') {
-            throw OtpException::deliveryNotConfigured('AXMESSAGES_URL is missing');
+            throw new OtpConfigurationException(OtpConfigurationIssue::MessagesUrlMissing);
         }
 
         if (trim((string) config('axMessages.token')) === '') {
-            throw OtpException::deliveryNotConfigured('AXMESSAGES_TOKEN is missing');
+            throw new OtpConfigurationException(OtpConfigurationIssue::MessagesTokenMissing);
         }
 
-        if (! $channel->isEmail() && trim((string) config('otp.whatsapp.template')) === '') {
-            throw OtpException::channelNotConfigured($channel->value);
+        if ($channel->isWhatsapp() && trim((string) config('otp.whatsapp.template')) === '') {
+            throw new OtpConfigurationException(OtpConfigurationIssue::MessagesWhatsappTemplateMissing);
+        }
+
+        if ($channel->isEmail() && trim($this->otpMessage->emailTemplate($purpose)) === '') {
+            throw new OtpConfigurationException(OtpConfigurationIssue::MessagesEmailTemplateMissing);
         }
     }
 }
