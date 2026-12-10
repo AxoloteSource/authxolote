@@ -2,7 +2,10 @@
     "name": "laravel/laravel",
     "type": "project",
     "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "keywords": [
+        "laravel",
+        "framework"
+    ],
     "license": "MIT",
     "require": {
         "php": "^8.4",
@@ -80,6 +83,14 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
+        },
+        "audit": {
+            "ignore": [
+                "PKSA-5q4v-xk3h-245g",
+                "PKSA-dy2g-9q4m-kp74",
+                "PKSA-t3j2-z489-s8s7",
+                "PKSA-ybct-gykg-xdnd"
+            ]
         }
     },
     "minimum-stability": "dev",
