@@ -13,8 +13,8 @@
         "axolote-source/messages-sdk": "dev-main",
         "knuckleswtf/scribe": "^5.11",
         "laravel/framework": "^12.0",
-        "laravel/passport": "^12.0",
-        "laravel/tinker": "^2.9",
+        "laravel/passport": "^13.13",
+        "laravel/tinker": "^3.2",
         "laraveles/spanish": "^1.5",
         "spatie/laravel-data": "^4.11"
     },
@@ -28,7 +28,7 @@
         "laravel/sail": "^1.26",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.0",
-        "phpunit/phpunit": "^11.0.1"
+        "phpunit/phpunit": "^13.5.2"
     },
     "autoload": {
         "psr-4": {
