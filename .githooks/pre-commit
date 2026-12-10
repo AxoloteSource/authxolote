@@ -1,16 +1,27 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PHP_BIN=$(command -v php8.4 || command -v php)
+# Validaciones compartidas (secretos, conflictos, debug, markdown, tamano) + Pint + PHPStan sobre PHP staged.
+# Activar una vez: git config core.hooksPath .githooks   (composer install lo hace solo)
 
-STAGED_PHP=$(git diff --cached --name-only --diff-filter=ACM -- '*.php' || true)
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
 
-if [ -n "$STAGED_PHP" ]; then
-  echo "🎯 Running Pint on staged PHP files..."
-  echo "$STAGED_PHP" | xargs -d '\n' "$PHP_BIN" vendor/bin/pint --test
+"$ROOT/.githooks/lib/common-checks.sh"
+
+PHP_BIN=$(command -v php8.4 || command -v php || true)
+STAGED_PHP=$(git diff --cached --name-only --diff-filter=ACMR -- '*.php' || true)
+
+if [ -n "$STAGED_PHP" ] && [ -n "$PHP_BIN" ]; then
+  if [ -x "vendor/bin/pint" ]; then
+    echo "pre-commit: Pint en PHP staged..."
+    echo "$STAGED_PHP" | tr '\n' '\0' | xargs -0 "$PHP_BIN" vendor/bin/pint --test
+  fi
 
   if [ -x "vendor/bin/phpstan" ] && [ -f "phpstan.neon" ]; then
-    echo "🔎 Running PHPStan on staged PHP files..."
-    echo "$STAGED_PHP" | xargs -d '\n' "$PHP_BIN" vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+    echo "pre-commit: PHPStan en PHP staged..."
+    echo "$STAGED_PHP" | tr '\n' '\0' | xargs -0 "$PHP_BIN" vendor/bin/phpstan analyse --no-progress --memory-limit=1G
   fi
 fi
+
+exit 0
