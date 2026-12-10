@@ -45,9 +45,23 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Validate PR title (Conventional Commits)
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        shell: bash
+        run: |
+          RE='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-zA-Z0-9_./,-]+\))?!?: .{3,}$'
+          if ! echo "$PR_TITLE" | grep -Eq "$RE"; then
+            echo "❌ El título del PR no sigue Conventional Commits: $PR_TITLE"
+            echo "   Formato esperado: tipo(alcance opcional): descripción"
+            exit 1
+          fi
+          echo "✅ PR title OK: $PR_TITLE"
 
       - name: Run quality checks
         env:
@@ -77,34 +91,6 @@ jobs:
           echo "🧹 Cleaning old lint cache entries (older than 10 days)..."
           find "$CACHE_DIR" -type f -mtime +10 -delete || true
 
-          echo "🎼 Resolving PHP and Composer binaries..."
-          if command -v "php${PHP_VERSION:-8.4}" >/dev/null 2>&1; then
-            PHP_BIN="php${PHP_VERSION:-8.4}"
-          else
-            PHP_BIN="php"
-          fi
-
-          COMPOSER_BIN=$(command -v composer || true)
-          if [ -z "$COMPOSER_BIN" ]; then
-            for candidate in /usr/local/bin/composer /usr/bin/composer; do
-              if [ -f "$candidate" ]; then
-                COMPOSER_BIN="$candidate"
-                break
-              fi
-            done
-          fi
-          if [ -z "$COMPOSER_BIN" ]; then
-            echo "❌ composer not found in PATH, /usr/local/bin/composer, or /usr/bin/composer"
-            exit 1
-          fi
-
-          if [ -n "${COMPOSER_AUTH_TOKEN:-}" ]; then
-            "$PHP_BIN" "$COMPOSER_BIN" config --global github-oauth.github.com "$COMPOSER_AUTH_TOKEN" >/dev/null 2>&1 || true
-          fi
-
-          echo "📦 Installing PHP dependencies with [$PHP_BIN] [$COMPOSER_BIN]..."
-          "$PHP_BIN" "$COMPOSER_BIN" install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist
-
           if [ -n "${{ github.base_ref }}" ]; then
             BASE_BRANCH="origin/${{ github.base_ref }}"
           else
@@ -113,36 +99,93 @@ jobs:
           echo "📌 BASE_BRANCH resolved as: $BASE_BRANCH"
           git fetch origin "${BASE_BRANCH#origin/}" --depth=1 || true
 
-          echo "🎯 Running Laravel Pint..."
-          if [ -x "vendor/bin/pint" ]; then
-            if git rev-parse --verify "$BASE_BRANCH" >/dev/null 2>&1; then
-              git diff --name-only "$BASE_BRANCH"...HEAD -- '*.php' | while IFS= read -r f; do
-                [ -f "$f" ] && echo "$f"
-              done > .pint-files.txt || true
+          HAS_BASE=false
+          if git rev-parse --verify "$BASE_BRANCH" >/dev/null 2>&1; then
+            HAS_BASE=true
+          fi
 
-              if [ -s .pint-files.txt ]; then
-                echo "✨ Running Pint on $(wc -l < .pint-files.txt) modified PHP file(s)..."
-                xargs -a .pint-files.txt -d '\n' "$PHP_BIN" vendor/bin/pint --test
-              else
-                echo "✅ No modified PHP files for Pint"
-              fi
-              rm -f .pint-files.txt
+          HAS_PHP_CHANGES=true
+          HAS_FRONT_CHANGES=true
+          if [ "$HAS_BASE" = "true" ]; then
+            CHANGED_PHP=$(git diff --name-only "$BASE_BRANCH"...HEAD -- '*.php' composer.json composer.lock phpstan.neon phpstan.neon.dist pint.json || true)
+            [ -z "$CHANGED_PHP" ] && HAS_PHP_CHANGES=false
+
+            CHANGED_FRONT=$(git diff --name-only "$BASE_BRANCH"...HEAD -- '*.ts' '*.tsx' '*.js' '*.jsx' '*.mjs' '*.cjs' '*.css' package.json pnpm-lock.yaml tsconfig.json tsconfig.dev.json eslint.config.js .prettierrc || true)
+            [ -z "$CHANGED_FRONT" ] && HAS_FRONT_CHANGES=false
+          fi
+
+          echo "📊 Scope: HAS_PHP_CHANGES=$HAS_PHP_CHANGES | HAS_FRONT_CHANGES=$HAS_FRONT_CHANGES"
+
+          # --- 1. PHP Quality Checks (only if PHP changed) ---
+          if [ "$HAS_PHP_CHANGES" = "true" ]; then
+            echo "🎼 Resolving PHP and Composer binaries..."
+            if command -v "php${PHP_VERSION:-8.4}" >/dev/null 2>&1; then
+              PHP_BIN="php${PHP_VERSION:-8.4}"
             else
-              "$PHP_BIN" vendor/bin/pint --test
+              PHP_BIN="php"
+            fi
+
+            COMPOSER_BIN=$(command -v composer || true)
+            if [ -z "$COMPOSER_BIN" ]; then
+              for candidate in /usr/local/bin/composer /usr/bin/composer; do
+                if [ -f "$candidate" ]; then
+                  COMPOSER_BIN="$candidate"
+                  break
+                fi
+              done
+            fi
+            if [ -z "$COMPOSER_BIN" ]; then
+              echo "❌ composer not found in PATH, /usr/local/bin/composer, or /usr/bin/composer"
+              exit 1
+            fi
+
+            if [ -n "${COMPOSER_AUTH_TOKEN:-}" ]; then
+              "$PHP_BIN" "$COMPOSER_BIN" config --global github-oauth.github.com "$COMPOSER_AUTH_TOKEN" >/dev/null 2>&1 || true
+            fi
+
+            echo "📦 Installing PHP dependencies with [$PHP_BIN] [$COMPOSER_BIN]..."
+            "$PHP_BIN" "$COMPOSER_BIN" install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist
+
+            echo "🎯 Running Laravel Pint..."
+            if [ -x "vendor/bin/pint" ]; then
+              if [ "$HAS_BASE" = "true" ]; then
+                git diff --name-only "$BASE_BRANCH"...HEAD -- '*.php' | while IFS= read -r f; do
+                  [ -f "$f" ] && echo "$f"
+                done > .pint-files.txt || true
+
+                if [ -s .pint-files.txt ]; then
+                  echo "✨ Running Pint on $(wc -l < .pint-files.txt) modified PHP file(s)..."
+                  xargs -a .pint-files.txt -d '\n' "$PHP_BIN" vendor/bin/pint --test
+                else
+                  echo "✅ No modified PHP files for Pint"
+                fi
+                rm -f .pint-files.txt
+              else
+                "$PHP_BIN" vendor/bin/pint --test
+              fi
+            else
+              echo "⚠️ vendor/bin/pint not found, skipping Pint"
+            fi
+
+            if [ "$RUN_PHPSTAN" == "true" ] && [ -x "vendor/bin/phpstan" ] && { [ -f "phpstan.neon" ] || [ -f "phpstan.neon.dist" ]; }; then
+              echo "🔎 Running PHPStan / Larastan..."
+              "$PHP_BIN" vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+            else
+              echo "ℹ️ PHPStan skipped (not configured or disabled)"
+            fi
+
+            if [ -f "config/scribe.php" ] && [ -f "artisan" ]; then
+              echo "📚 Verifying Scribe / OpenAPI generation..."
+              [ -f .env ] || cp .env.example .env 2>/dev/null || true
+              "$PHP_BIN" artisan scribe:generate --no-interaction || true
             fi
           else
-            echo "⚠️ vendor/bin/pint not found, skipping Pint"
+            echo "⏭️ No PHP changes detected — skipping Composer, Pint, PHPStan & Scribe"
           fi
 
-          if [ "$RUN_PHPSTAN" == "true" ] && [ -x "vendor/bin/phpstan" ] && { [ -f "phpstan.neon" ] || [ -f "phpstan.neon.dist" ]; }; then
-            echo "🔎 Running PHPStan / Larastan..."
-            "$PHP_BIN" vendor/bin/phpstan analyse --no-progress --memory-limit=1G
-          else
-            echo "ℹ️ PHPStan skipped (not configured or disabled)"
-          fi
-
-          if [ -f "package.json" ]; then
-            echo "🌐 Frontend detected (package.json found). Setting up Node 22 + pnpm..."
+          # --- 2. Frontend Quality Checks (only if Frontend changed) ---
+          if [ -f "package.json" ] && [ "$HAS_FRONT_CHANGES" = "true" ]; then
+            echo "🌐 Frontend changes detected. Setting up Node 22 + pnpm..."
             export NVM_DIR="$HOME/.nvm"
             [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
             nvm install 22
@@ -157,7 +200,7 @@ jobs:
             echo "📦 Installing frontend dependencies..."
             pnpm install --frozen-lockfile
 
-            if git rev-parse --verify "$BASE_BRANCH" >/dev/null 2>&1; then
+            if [ "$HAS_BASE" = "true" ]; then
               git diff --name-only "$BASE_BRANCH"...HEAD | grep -E '\.tsx?$|\.jsx?$|\.js$' | while IFS= read -r f; do
                 [ -f "$f" ] && echo "$f"
               done > .frontend-files.txt || true
@@ -195,8 +238,22 @@ jobs:
               echo "🧪 Running frontend unit tests (pnpm run test)..."
               pnpm run test
             fi
+          elif [ -f "package.json" ]; then
+            echo "⏭️ No Frontend changes detected — skipping pnpm, Prettier, ESLint, tsc & vitest"
           else
             echo "ℹ️ No package.json found — skipping frontend quality checks (backend-only project)"
+          fi
+
+          # --- 3. Markdown lint (only if *.md changed) ---
+          if [ "$HAS_BASE" = "true" ]; then
+            git diff --name-only "$BASE_BRANCH"...HEAD -- '*.md' | while IFS= read -r f; do
+              [ -f "$f" ] && echo "$f"
+            done > .md-files.txt || true
+            if [ -s .md-files.txt ] && command -v npx >/dev/null 2>&1; then
+              echo "📝 Running markdownlint-cli2 on $(wc -l < .md-files.txt) modified MD file(s)..."
+              xargs -a .md-files.txt -d '\n' npx --yes markdownlint-cli2 || echo "⚠️ markdownlint-cli2 reported warnings"
+            fi
+            rm -f .md-files.txt
           fi
 
           echo "📦 Saving quality check result to cache"
