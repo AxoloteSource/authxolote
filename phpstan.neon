@@ -9,6 +9,7 @@ parameters:
 
     # Parse casts() methods so enum/date casts are reflected in the model types.
     parseModelCastsMethod: true
+    tmpDir: storage/framework/cache/phpstan
 
     # Level 0 is the loosest and level 10 is the strictest.
     level: 4
