@@ -15,12 +15,12 @@ STAGED_PHP=$(git diff --cached --name-only --diff-filter=ACMR -- '*.php' || true
 if [ -n "$STAGED_PHP" ] && [ -n "$PHP_BIN" ]; then
   if [ -x "vendor/bin/pint" ]; then
     echo "pre-commit: Pint en PHP staged..."
-    echo "$STAGED_PHP" | xargs -d '\n' "$PHP_BIN" vendor/bin/pint --test
+    echo "$STAGED_PHP" | tr '\n' '\0' | xargs -0 "$PHP_BIN" vendor/bin/pint --test
   fi
 
   if [ -x "vendor/bin/phpstan" ] && [ -f "phpstan.neon" ]; then
     echo "pre-commit: PHPStan en PHP staged..."
-    echo "$STAGED_PHP" | xargs -d '\n' "$PHP_BIN" vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+    echo "$STAGED_PHP" | tr '\n' '\0' | xargs -0 "$PHP_BIN" vendor/bin/phpstan analyse --no-progress --memory-limit=1G
   fi
 fi
 

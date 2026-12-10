@@ -95,7 +95,7 @@ if [ -n "$STAGED_MD" ]; then
   if [ -n "$MDLINT" ]; then
     echo "pre-commit: markdownlint en MD staged..."
     # shellcheck disable=SC2086
-    echo "$STAGED_MD" | xargs -d '\n' "$MDLINT" >/dev/null 2>&1 || err "markdownlint reporto problemas (corre: $MDLINT <archivo>)"
+    echo "$STAGED_MD" | tr '\n' '\0' | xargs -0 "$MDLINT" >/dev/null 2>&1 || err "markdownlint reporto problemas (corre: $MDLINT <archivo>)"
   fi
 
   # Paridad README.md <-> README.es.md
