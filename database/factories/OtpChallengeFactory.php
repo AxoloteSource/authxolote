@@ -39,6 +39,14 @@ class OtpChallengeFactory extends Factory
         ]);
     }
 
+    public function sms(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'channel' => OtpChannel::Sms->value,
+            'destination' => '+5213121234567',
+        ]);
+    }
+
     public function expired(): static
     {
         return $this->state(fn (array $attributes) => [

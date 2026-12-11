@@ -5,6 +5,7 @@ namespace App\Data\Otp;
 use App\Enums\OtpChannel;
 use App\Enums\OtpPurpose;
 use App\Rules\OtpDestinationRule;
+use App\Rules\OtpPurposeChannelRule;
 use Illuminate\Validation\Rule;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Support\Validation\ValidationContext;
@@ -35,11 +36,12 @@ class CreateOtpChallengeData extends Data
      */
     public static function rules(ValidationContext $context): array
     {
+        $purpose = OtpPurpose::tryFrom((string) ($context->payload['purpose'] ?? ''));
         $channel = OtpChannel::tryFrom((string) ($context->payload['channel'] ?? ''));
 
         return [
             'purpose' => ['required', 'string', Rule::enum(OtpPurpose::class)],
-            'channel' => ['required', 'string', Rule::enum(OtpChannel::class)],
+            'channel' => ['required', 'string', Rule::enum(OtpChannel::class), new OtpPurposeChannelRule($purpose)],
             'destination' => ['required', 'string', new OtpDestinationRule($channel)],
             'logo_url' => ['nullable', 'url', 'max:2048'],
             'user_id' => ['prohibited'],

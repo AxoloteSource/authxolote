@@ -28,9 +28,11 @@ class MessagesOtpSender implements OtpSender
         $this->ensureDeliveryIsConfigured($channel, $purpose);
 
         try {
-            return $channel->isEmail()
-                ? $this->sendEmail($destination, $code, $purpose, $logoUrl)
-                : $this->sendWhatsapp($destination, $code);
+            return match (true) {
+                $channel->isWhatsapp() => $this->sendWhatsapp($destination, $code),
+                $channel->isSms() => $this->sendSms($destination, $code, $purpose),
+                default => $this->sendEmail($destination, $code, $purpose, $logoUrl),
+            };
         } catch (OtpException $e) {
             throw $e;
         } catch (Throwable $e) {
@@ -68,6 +70,19 @@ class MessagesOtpSender implements OtpSender
         );
     }
 
+    private function sendSms(string $destination, string $code, OtpPurpose $purpose): string
+    {
+        $client = AxMessages::sms();
+
+        return $this->providerId(
+            $client,
+            $client->send(
+                $this->otpMessage->normalizePhone($destination),
+                $this->otpMessage->smsMessage($purpose, $code),
+            ),
+        );
+    }
+
     private function providerId(AxMessagesBase $client, ?Message $message): string
     {
         if ($message === null) {
@@ -97,6 +112,10 @@ class MessagesOtpSender implements OtpSender
 
         if ($channel->isWhatsapp() && trim((string) config('otp.whatsapp.template')) === '') {
             throw new OtpConfigurationException(OtpConfigurationIssue::MessagesWhatsappTemplateMissing);
+        }
+
+        if ($channel->isSms() && trim($this->otpMessage->smsTemplate($purpose)) === '') {
+            throw new OtpConfigurationException(OtpConfigurationIssue::MessagesSmsMessageMissing);
         }
 
         if ($channel->isEmail() && trim($this->otpMessage->emailTemplate($purpose)) === '') {

@@ -26,7 +26,7 @@ class OtpDestinationRule implements ValidationRule
             return;
         }
 
-        if ($this->channel === OtpChannel::Whatsapp && ! preg_match('/^\+[1-9]\d{6,14}$/', (string) $value)) {
+        if ($this->channel?->isPhone() && ! preg_match('/^\+[1-9]\d{6,14}$/', (string) $value)) {
             $fail(__('The :attribute must be a valid phone number in E.164 format.'));
         }
     }
