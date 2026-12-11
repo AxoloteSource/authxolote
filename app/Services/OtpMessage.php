@@ -45,6 +45,18 @@ class OtpMessage
         ];
     }
 
+    public function smsMessage(OtpPurpose $purpose, string $code): string
+    {
+        return str_replace(':code', $code, $this->smsTemplate($purpose));
+    }
+
+    public function smsTemplate(OtpPurpose $purpose): string
+    {
+        return $purpose === OtpPurpose::PasswordReset
+            ? (string) config('otp.sms.password_reset_message')
+            : (string) config('otp.sms.message');
+    }
+
     public function subject(OtpPurpose $purpose): string
     {
         return match ($purpose) {

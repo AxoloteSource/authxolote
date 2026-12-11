@@ -6,6 +6,7 @@ enum OtpChannel: string
 {
     case Email = 'email';
     case Whatsapp = 'whatsapp';
+    case Sms = 'sms';
 
     public function isEmail(): bool
     {
@@ -15,5 +16,15 @@ enum OtpChannel: string
     public function isWhatsapp(): bool
     {
         return $this === self::Whatsapp;
+    }
+
+    public function isSms(): bool
+    {
+        return $this === self::Sms;
+    }
+
+    public function isPhone(): bool
+    {
+        return $this->isWhatsapp() || $this->isSms();
     }
 }

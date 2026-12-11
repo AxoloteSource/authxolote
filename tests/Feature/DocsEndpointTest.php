@@ -37,15 +37,13 @@ class DocsEndpointTest extends TestCase
     {
         $response = $this->get('/docs');
 
-        $response->assertOk();
+        $response->assertOk()
+            ->assertViewIs('scribe.index');
 
-        $this->assertSame(
-            realpath($this->documentationPath),
-            $response->baseResponse->getFile()->getPathname()
-        );
+        $this->assertStringContainsString('Authxolote API Documentation', $response->getContent());
     }
 
-    public function test_docs_route_returns_not_found_when_documentation_was_not_generated(): void
+    public function test_docs_route_does_not_require_a_static_documentation_file(): void
     {
         $this->withExceptionHandling();
 
@@ -55,7 +53,9 @@ class DocsEndpointTest extends TestCase
         unlink($missingPath);
 
         try {
-            $this->get('/docs')->assertNotFound();
+            $this->get('/docs')
+                ->assertOk()
+                ->assertViewIs('scribe.index');
         } finally {
             file_put_contents($missingPath, $backup);
         }

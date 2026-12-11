@@ -233,6 +233,47 @@ class OtpDeliveryTest extends TestCase
         });
     }
 
+    public function test_messages_sender_posts_the_expected_sms_payload(): void
+    {
+        $this->configureMessages();
+
+        $factory = $this->fakeMessagesResponse();
+
+        $provider = app(MessagesOtpSender::class)->send(
+            OtpChannel::Sms,
+            '+5213121234567',
+            '483921',
+            OtpPurpose::Login,
+        );
+
+        $this->assertSame('123', $provider);
+
+        $factory->assertSent(function (Request $request) {
+            return $request->url() === 'https://messages.test/api/v1/messages/sms/send'
+                && $request->hasHeader('Authorization', 'Bearer secret-token')
+                && $request['phone_number'] === '5213121234567'
+                && $request['message'] === 'Your verification code is 483921';
+        });
+    }
+
+    public function test_messages_sender_uses_the_password_reset_sms_message(): void
+    {
+        $this->configureMessages();
+
+        $factory = $this->fakeMessagesResponse();
+
+        app(MessagesOtpSender::class)->send(
+            OtpChannel::Sms,
+            '+5213121234567',
+            '483921',
+            OtpPurpose::PasswordReset,
+        );
+
+        $factory->assertSent(
+            fn (Request $request) => $request['message'] === 'Your password reset code is 483921'
+        );
+    }
+
     public function test_messages_sender_throws_when_the_sdk_rejects_the_delivery(): void
     {
         $this->configureMessages();
@@ -302,6 +343,18 @@ class OtpDeliveryTest extends TestCase
         $this->assertConfigurationIssue(OtpConfigurationIssue::MessagesEmailTemplateMissing);
     }
 
+    public function test_messages_sender_throws_when_the_sms_message_is_empty(): void
+    {
+        $this->configureMessages();
+        config(['otp.sms.message' => '']);
+
+        $this->assertConfigurationIssue(
+            OtpConfigurationIssue::MessagesSmsMessageMissing,
+            OtpChannel::Sms,
+            '+5213121234567',
+        );
+    }
+
     public function test_messages_sender_throws_when_the_password_reset_template_is_empty(): void
     {
         $this->configureMessages();
@@ -336,6 +389,8 @@ class OtpDeliveryTest extends TestCase
             'otp.email.template' => 'verify_email',
             'otp.email.password_reset_template' => 'forgot_password',
             'otp.whatsapp.template' => 'verify_email',
+            'otp.sms.message' => 'Your verification code is :code',
+            'otp.sms.password_reset_message' => 'Your password reset code is :code',
         ]);
     }
 

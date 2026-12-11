@@ -13,8 +13,8 @@ use Illuminate\Http\JsonResponse;
 /**
  * One-time password (OTP) challenges.
  *
- * Public endpoints used to generate and verify OTP codes delivered by email or
- * WhatsApp.
+ * Public endpoints used to generate and verify OTP codes delivered by email,
+ * WhatsApp or SMS.
  *
  * @group OTP
  */
@@ -31,8 +31,8 @@ class OtpChallengeController extends Controller
      * @unauthenticated
      *
      * @bodyParam purpose string required Purpose of the code. Allowed values: login, verify_email, verify_phone, password_reset, two_factor, sensitive_action, change_email, change_phone. Example: login
-     * @bodyParam channel string required Delivery channel of the code. Allowed values: email, whatsapp. Example: email
-     * @bodyParam destination string required Destination of the code. When the channel is email it must be a valid email address; when it is whatsapp it must be a phone number in international format. Example: jane.doe@example.com
+     * @bodyParam channel string required Delivery channel of the code. Allowed values: email, whatsapp, sms. The verify_email and change_email purposes only accept email; verify_phone and change_phone only accept whatsapp or sms. Example: email
+     * @bodyParam destination string required Destination of the code. When the channel is email it must be a valid email address; when it is whatsapp or sms it must be a phone number in international format. Example: jane.doe@example.com
      * @bodyParam logo_url string optional Public logo URL used by email templates. Omit it to send the email without a logo. Example: https://example.com/logo.png
      *
      * @response status=201 scenario="Challenge created" {
