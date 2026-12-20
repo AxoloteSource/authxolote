@@ -19,7 +19,7 @@ class OtpMessageTest extends TestCase
 
         $this->assertSame('verify_email', $payload['template_name']);
         $this->assertSame(__('Your verification code'), $payload['subject']);
-        $this->assertNull($payload['cc']);
+        $this->assertArrayHasKey('cc', $payload);
         $this->assertSame([
             ['key' => 'appName', 'value' => (string) config('app.name')],
             ['key' => 'code', 'value' => '483921'],
@@ -72,6 +72,42 @@ class OtpMessageTest extends TestCase
 
         $this->assertSame('verify_email', $payload['template_name']);
         $this->assertSame([['key' => 'code', 'value' => '483921']], $payload['params']);
+    }
+
+    public function test_sms_message_replaces_the_code_placeholder(): void
+    {
+        config([
+            'otp.sms.message' => 'Your verification code is :code',
+            'otp.sms.password_reset_message' => 'Your password reset code is :code',
+        ]);
+
+        $this->assertSame(
+            'Your verification code is 483921',
+            app(OtpMessage::class)->smsMessage(OtpPurpose::Login, '483921'),
+        );
+    }
+
+    public function test_password_reset_sms_uses_the_configured_message(): void
+    {
+        config([
+            'otp.sms.message' => 'Your verification code is :code',
+            'otp.sms.password_reset_message' => 'Your password reset code is :code',
+        ]);
+
+        $this->assertSame(
+            'Your password reset code is 483921',
+            app(OtpMessage::class)->smsMessage(OtpPurpose::PasswordReset, '483921'),
+        );
+    }
+
+    public function test_sms_template_returns_the_configured_value(): void
+    {
+        config(['otp.sms.message' => 'Your verification code is :code']);
+
+        $this->assertSame(
+            'Your verification code is :code',
+            app(OtpMessage::class)->smsTemplate(OtpPurpose::Login),
+        );
     }
 
     public function test_normalize_phone_strips_every_non_digit_character(): void

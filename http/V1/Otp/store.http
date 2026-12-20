@@ -34,3 +34,15 @@ Content-Type: application/json
   "channel": "whatsapp",
   "destination": "+5213121234567"
 }
+
+### OTP - Create challenge (sms)
+# @name createOtpSms
+POST {{authUrl}}api/v1/otp/challenges
+Accept: application/json
+Content-Type: application/json
+
+{
+  "purpose": "login",
+  "channel": "sms",
+  "destination": "+5213121234567"
+}

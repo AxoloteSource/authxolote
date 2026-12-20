@@ -84,11 +84,15 @@ class SendOtpJob implements ShouldBeEncrypted, ShouldQueue
             'url_configured' => $url !== '' && $url !== 'https://api.ejemplo.com',
             'token_configured' => trim((string) config('axMessages.token')) !== '',
             'sdk_disabled' => (bool) config('axMessages.disabled'),
-            'template' => $channel->isEmail()
-                ? (string) config($purpose === OtpPurpose::PasswordReset
+            'template' => match (true) {
+                $channel->isEmail() => (string) config($purpose === OtpPurpose::PasswordReset
                     ? 'otp.email.password_reset_template'
-                    : 'otp.email.template')
-                : (string) config('otp.whatsapp.template'),
+                    : 'otp.email.template'),
+                $channel->isSms() => (string) config($purpose === OtpPurpose::PasswordReset
+                    ? 'otp.sms.password_reset_message'
+                    : 'otp.sms.message'),
+                default => (string) config('otp.whatsapp.template'),
+            },
         ];
     }
 }

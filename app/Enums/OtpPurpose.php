@@ -29,4 +29,16 @@ enum OtpPurpose: string
             self::ChangePhone => __('phone change'),
         };
     }
+
+    /**
+     * Whether the purpose can be delivered through the given channel.
+     */
+    public function allowsChannel(OtpChannel $channel): bool
+    {
+        return match ($this) {
+            self::VerifyEmail, self::ChangeEmail => $channel->isEmail(),
+            self::VerifyPhone, self::ChangePhone => $channel->isPhone(),
+            default => true,
+        };
+    }
 }

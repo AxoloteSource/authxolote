@@ -67,6 +67,33 @@ class CreateOtpChallengeTest extends TestCase
         ]);
     }
 
+    public function test_can_create_otp_by_sms(): void
+    {
+        Queue::fake();
+
+        $response = $this->postJson('/api/v1/otp/challenges', [
+            'purpose' => 'login',
+            'channel' => 'sms',
+            'destination' => '+5213121234567',
+        ]);
+
+        $response->assertStatus(201)
+            ->assertJsonPath('data.channel', 'sms');
+
+        $this->assertDatabaseHas('otp_challenges', [
+            'destination' => '+5213121234567',
+            'channel' => 'sms',
+        ]);
+
+        $this->assertDatabaseHas('otp_deliveries', [
+            'destination' => '+5213121234567',
+            'channel' => 'sms',
+            'status' => 'pending',
+        ]);
+
+        Queue::assertPushed(SendOtpJob::class);
+    }
+
     public function test_never_returns_otp_in_response(): void
     {
         Queue::fake();
@@ -128,7 +155,7 @@ class CreateOtpChallengeTest extends TestCase
     {
         $this->assertValidationFails([
             'purpose' => 'login',
-            'channel' => 'sms',
+            'channel' => 'push',
             'destination' => 'user@example.com',
         ], 'channel');
     }
@@ -158,6 +185,97 @@ class CreateOtpChallengeTest extends TestCase
             'channel' => 'whatsapp',
             'destination' => '12345',
         ], 'destination');
+    }
+
+    public function test_invalid_sms_destination_is_rejected(): void
+    {
+        $this->assertValidationFails([
+            'purpose' => 'login',
+            'channel' => 'sms',
+            'destination' => '12345',
+        ], 'destination');
+    }
+
+    public function test_email_verification_purposes_cannot_use_phone_channels(): void
+    {
+        foreach (['verify_email', 'change_email'] as $purpose) {
+            foreach (['whatsapp', 'sms'] as $channel) {
+                $this->assertValidationFails([
+                    'purpose' => $purpose,
+                    'channel' => $channel,
+                    'destination' => '+5213121234567',
+                ], 'channel');
+            }
+        }
+    }
+
+    public function test_phone_verification_purposes_cannot_use_the_email_channel(): void
+    {
+        foreach (['verify_phone', 'change_phone'] as $purpose) {
+            $this->assertValidationFails([
+                'purpose' => $purpose,
+                'channel' => 'email',
+                'destination' => 'user@example.com',
+            ], 'channel');
+        }
+    }
+
+    public function test_phone_verification_purposes_can_use_phone_channels(): void
+    {
+        Queue::fake();
+        $this->allowMultipleChallenges();
+
+        foreach (['verify_phone', 'change_phone'] as $purpose) {
+            foreach (['whatsapp', 'sms'] as $channel) {
+                $this->postJson('/api/v1/otp/challenges', [
+                    'purpose' => $purpose,
+                    'channel' => $channel,
+                    'destination' => '+5213121234567',
+                ])->assertStatus(201);
+            }
+        }
+    }
+
+    public function test_open_purposes_can_use_any_channel(): void
+    {
+        Queue::fake();
+        $this->allowMultipleChallenges();
+
+        $destinations = [
+            'email' => 'otp-open@example.com',
+            'whatsapp' => '+5213121234567',
+            'sms' => '+5213121234568',
+        ];
+
+        foreach (['login', 'password_reset', 'two_factor', 'sensitive_action'] as $purpose) {
+            foreach ($destinations as $channel => $destination) {
+                $this->postJson('/api/v1/otp/challenges', [
+                    'purpose' => $purpose,
+                    'channel' => $channel,
+                    'destination' => $destination,
+                ])->assertStatus(201);
+            }
+        }
+    }
+
+    public function test_phone_destination_is_rejected_on_the_email_channel(): void
+    {
+        $this->assertValidationFails([
+            'purpose' => 'login',
+            'channel' => 'email',
+            'destination' => '+5213121234567',
+        ], 'destination');
+    }
+
+    public function test_email_destination_is_rejected_on_phone_channels(): void
+    {
+        foreach (['whatsapp', 'sms'] as $channel) {
+            $this->assertValidationFails([
+                'purpose' => 'login',
+                'channel' => $channel,
+                'destination' => 'user@example.com',
+            ], 'destination');
+        }
     }
 
     public function test_destination_is_required(): void

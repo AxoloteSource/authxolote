@@ -44,4 +44,19 @@ return [
         'template' => env('OTP_WHATSAPP_TEMPLATE', 'verify_email'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | SMS Delivery
+    |--------------------------------------------------------------------------
+    |
+    | SMS messages are plain text. The :code placeholder is replaced with the
+    | generated code before sending the message through the Messages service.
+    |
+    */
+
+    'sms' => [
+        'message' => env('OTP_SMS_MESSAGE', 'Your verification code is :code'),
+        'password_reset_message' => env('OTP_SMS_MESSAGE_PASSWORD_RESET', 'Your password reset code is :code'),
+    ],
+
 ];

@@ -9,6 +9,7 @@ enum OtpConfigurationIssue: string
     case MessagesDisabled = 'messages.disabled';
     case MessagesWhatsappTemplateMissing = 'messages.whatsapp_template_missing';
     case MessagesEmailTemplateMissing = 'messages.email_template_missing';
+    case MessagesSmsMessageMissing = 'messages.sms_message_missing';
 
     public function message(): string
     {
@@ -27,6 +28,9 @@ enum OtpConfigurationIssue: string
             ]),
             self::MessagesEmailTemplateMissing => __('The :channel OTP channel is not configured.', [
                 'channel' => OtpChannel::Email->value,
+            ]),
+            self::MessagesSmsMessageMissing => __('The :channel OTP channel is not configured.', [
+                'channel' => OtpChannel::Sms->value,
             ]),
         };
     }

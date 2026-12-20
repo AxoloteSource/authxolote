@@ -43,8 +43,10 @@ Sigue estos pasos para poner en marcha el proyecto:
    - `OTP_EMAIL_TEMPLATE`: Plantilla de email usada para todos los propósitos excepto `password_reset`. Por defecto `verify_email`.
    - `OTP_EMAIL_TEMPLATE_PASSWORD_RESET`: Plantilla de email usada para `password_reset`. Por defecto `forgot_password`.
    - `OTP_WHATSAPP_TEMPLATE`: Nombre de la plantilla de WhatsApp. Por defecto `verify_email`; la plantilla debe existir en Messages antes de habilitar el canal.
+   - `OTP_SMS_MESSAGE`: SMS de texto plano usado para todos los propósitos excepto `password_reset`. El marcador `:code` se reemplaza con el código generado. Por defecto `Your verification code is :code`.
+   - `OTP_SMS_MESSAGE_PASSWORD_RESET`: SMS de texto plano usado para `password_reset`. Por defecto `Your password reset code is :code`.
 
-   `POST /api/v1/otp/challenges` acepta un `logo_url` opcional que se envía a la plantilla de email. Si se omite, el correo se envía sin logo.
+   `POST /api/v1/otp/challenges` acepta un `logo_url` opcional que se envía a la plantilla de email. Si se omite, el correo se envía sin logo. El `channel` puede ser `email`, `whatsapp` o `sms`.
 
    Si `AXMESSAGES_URL` o `AXMESSAGES_TOKEN` están vacíos, el envío de OTP falla con el mensaje `The messages service is not configured.`.
 

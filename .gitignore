@@ -32,6 +32,7 @@ _ide_helper_models.php
 # Scribe API documentation (generated at deploy time)
 /.scribe
 /public/docs
+resources/views/scribe/
 
 # Issues locales (no versionados)
 /issues/
