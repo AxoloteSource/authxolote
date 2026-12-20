@@ -6,7 +6,7 @@ use Tests\TestCase;
 
 class DocsEndpointTest extends TestCase
 {
-    private string $documentationPath;
+    private string $documentationViewPath;
 
     private bool $createdDocumentation = false;
 
@@ -14,20 +14,23 @@ class DocsEndpointTest extends TestCase
     {
         parent::setUp();
 
-        $this->documentationPath = public_path('docs/index.html');
+        $this->documentationViewPath = resource_path('views/scribe/index.blade.php');
 
-        if (! file_exists($this->documentationPath)) {
-            @mkdir(dirname($this->documentationPath), 0755, true);
-            file_put_contents($this->documentationPath, '<html><body>API documentation</body></html>');
+        if (! file_exists($this->documentationViewPath)) {
+            @mkdir(dirname($this->documentationViewPath), 0755, true);
+            file_put_contents(
+                $this->documentationViewPath,
+                '<html><head><title>Authxolote API Documentation</title></head><body>API documentation</body></html>',
+            );
             $this->createdDocumentation = true;
         }
     }
 
     protected function tearDown(): void
     {
-        if ($this->createdDocumentation && file_exists($this->documentationPath)) {
-            unlink($this->documentationPath);
-            @rmdir(dirname($this->documentationPath));
+        if ($this->createdDocumentation && file_exists($this->documentationViewPath)) {
+            unlink($this->documentationViewPath);
+            @rmdir(dirname($this->documentationViewPath));
         }
 
         parent::tearDown();
@@ -47,17 +50,22 @@ class DocsEndpointTest extends TestCase
     {
         $this->withExceptionHandling();
 
-        $missingPath = public_path('docs/index.html');
-        $backup = file_get_contents($missingPath);
+        $staticPath = public_path('docs/index.html');
+        $backup = file_exists($staticPath) ? file_get_contents($staticPath) : null;
 
-        unlink($missingPath);
+        if (file_exists($staticPath)) {
+            unlink($staticPath);
+        }
 
         try {
             $this->get('/docs')
                 ->assertOk()
                 ->assertViewIs('scribe.index');
         } finally {
-            file_put_contents($missingPath, $backup);
+            if ($backup !== null) {
+                @mkdir(dirname($staticPath), 0755, true);
+                file_put_contents($staticPath, $backup);
+            }
         }
     }
 }
