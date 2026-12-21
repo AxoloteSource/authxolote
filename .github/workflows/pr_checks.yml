@@ -1,13 +1,17 @@
-name: PR Checks
+name: CI Checks
 
 on:
   pull_request:
     branches:
       - develop
       - main
+  push:
+    branches:
+      - develop
+      - main
 
 concurrency:
-  group: pr-checks-${{ github.event.pull_request.number }}
+  group: ci-checks-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
